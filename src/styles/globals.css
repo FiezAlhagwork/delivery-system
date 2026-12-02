@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. The design is not final: changing the look must mean editing this file only.
+ * No hex values or arbitrary colors anywhere else in the app.
+ */
+@theme {
+  /* Font. Dubai ships with Windows 10/11; switch to next/font/local once the files arrive. */
+  --font-sans: "Dubai", Tahoma, "Segoe UI", sans-serif;
+
+  /* Base surfaces and text */
+  --color-background: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f3f5;
+  --color-foreground: #1a1d21;
+  --color-muted: #6b7280;
+  --color-border: #e2e5e9;
+
+  /* Intent */
+  --color-primary: #1f6feb;
+  --color-primary-foreground: #ffffff;
+  --color-danger: #d92d20;
+  --color-danger-foreground: #ffffff;
+  --color-success: #12a150;
+  --color-success-foreground: #ffffff;
+
+  /* Order status (used only by StatusBadge) */
+  --color-status-new: #1f6feb;
+  --color-status-with-captain: #7c3aed;
+  --color-status-delivered: #12a150;
+  --color-status-cancelled: #6b7280;
+
+  /* Alert levels */
+  --color-alert-waiting: #f79009;
+  --color-alert-late: #d92d20;
+
+  /* Shape */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
