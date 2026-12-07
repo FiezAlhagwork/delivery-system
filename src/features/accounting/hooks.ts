@@ -5,6 +5,7 @@ import { captainKeys } from '@/features/captains/keys';
 import { orderKeys } from '@/features/orders/keys';
 import type { CaptainAccountDetail } from '@/lib/api/types';
 import { dashboardKey } from '@/lib/shared-keys';
+import { useInvalidate } from '@/lib/use-invalidate';
 import { accountingKeys } from './keys';
 import {
   cancelLastPayment,
@@ -30,15 +31,11 @@ export function useAccount(captainId: number) {
  */
 function usePaymentMutation<V>(captainId: number, mutationFn: (vars: V) => Promise<CaptainAccountDetail>) {
   const queryClient = useQueryClient();
+  const invalidate = useInvalidate(accountingKeys.all, captainKeys.all, orderKeys.all, dashboardKey);
   return useMutation({
     mutationFn,
     onSuccess: (account) => queryClient.setQueryData(accountingKeys.detail(captainId), account),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: accountingKeys.all });
-      void queryClient.invalidateQueries({ queryKey: captainKeys.all });
-      void queryClient.invalidateQueries({ queryKey: orderKeys.all });
-      void queryClient.invalidateQueries({ queryKey: dashboardKey });
-    },
+    onSettled: invalidate,
   });
 }
 

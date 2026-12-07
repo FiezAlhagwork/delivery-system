@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/Button';
-import { Card, EmptyState, Skeleton } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
+import { QueryState } from '@/components/ui/QueryState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Switch } from '@/components/ui/Switch';
@@ -55,73 +56,60 @@ export function CaptainsScreen() {
       </div>
 
       <Card>
-        {captains.isPending ? (
-          <div className="flex flex-col gap-3 p-4">
-            {Array.from({ length: 5 }, (_, i) => (
-              <Skeleton key={i} className="h-10" />
-            ))}
-          </div>
-        ) : captains.isError ? (
-          <EmptyState
-            icon={<Truck />}
-            title="تعذّر تحميل الكباتن"
-            action={
-              <Button variant="outline" onClick={() => void captains.refetch()}>
-                إعادة المحاولة
-              </Button>
-            }
-          />
-        ) : captains.data.length === 0 ? (
-          <EmptyState
-            icon={<Truck />}
-            title={q ? 'لا يوجد كابتن مطابق' : 'لا يوجد كباتن بعد'}
-            description={q ? 'جرّب اسماً أو رقماً آخر.' : undefined}
-          />
-        ) : (
-          <Table>
-            <THead>
-              <tr>
-                <TH>الكابتن</TH>
-                <TH>الموبايل</TH>
-                <TH>الحالة</TH>
-                <TH>الطلبات المفتوحة</TH>
-                {showBalance ? <TH>الرصيد</TH> : null}
-                <TH className="w-12">
-                  <span className="sr-only">إجراءات</span>
-                </TH>
-              </tr>
-            </THead>
-            <TBody>
-              {captains.data.map((captain) => (
-                <TR key={captain.id}>
-                  <TD label="الكابتن">
-                    <Link
-                      href={`/captains/${captain.id}`}
-                      className="font-semibold whitespace-nowrap underline-offset-4 hover:underline"
-                    >
-                      {captain.name}
-                    </Link>
-                  </TD>
-                  <TD label="الموبايل" className="tabular-nums">
-                    {captain.mobile}
-                  </TD>
-                  <TD label="الحالة">
-                    <StatusBadge captain={captain.status} />
-                  </TD>
-                  <TD label="الطلبات المفتوحة" className="tabular-nums">{captain.open_orders_count}</TD>
-                  {showBalance ? (
-                    <TD label="الرصيد" className="tabular-nums">
-                      {captain.balance === undefined ? '—' : formatMoney(captain.balance)}
+        <QueryState
+          query={captains}
+          icon={<Truck />}
+          errorTitle="تعذّر تحميل الكباتن"
+          isEmpty={(list) => list.length === 0}
+          emptyTitle={q ? 'لا يوجد كابتن مطابق' : 'لا يوجد كباتن بعد'}
+          emptyDescription={q ? 'جرّب اسماً أو رقماً آخر.' : undefined}
+        >
+          {(list) => (
+            <Table>
+              <THead>
+                <tr>
+                  <TH>الكابتن</TH>
+                  <TH>الموبايل</TH>
+                  <TH>الحالة</TH>
+                  <TH>الطلبات المفتوحة</TH>
+                  {showBalance ? <TH>الرصيد</TH> : null}
+                  <TH className="w-12">
+                    <span className="sr-only">إجراءات</span>
+                  </TH>
+                </tr>
+              </THead>
+              <TBody>
+                {list.map((captain) => (
+                  <TR key={captain.id}>
+                    <TD label="الكابتن">
+                      <Link
+                        href={`/captains/${captain.id}`}
+                        className="font-semibold whitespace-nowrap underline-offset-4 hover:underline"
+                      >
+                        {captain.name}
+                      </Link>
                     </TD>
-                  ) : null}
-                  <TD>
-                    <CaptainActions captain={captain} />
-                  </TD>
-                </TR>
-              ))}
-            </TBody>
-          </Table>
-        )}
+                    <TD label="الموبايل" className="tabular-nums">
+                      {captain.mobile}
+                    </TD>
+                    <TD label="الحالة">
+                      <StatusBadge captain={captain.status} />
+                    </TD>
+                    <TD label="الطلبات المفتوحة" className="tabular-nums">{captain.open_orders_count}</TD>
+                    {showBalance ? (
+                      <TD label="الرصيد" className="tabular-nums">
+                        {captain.balance === undefined ? '—' : formatMoney(captain.balance)}
+                      </TD>
+                    ) : null}
+                    <TD>
+                      <CaptainActions captain={captain} />
+                    </TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+          )}
+        </QueryState>
       </Card>
 
       <CaptainFormDialog open={adding} onOpenChange={setAdding} />

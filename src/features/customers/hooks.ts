@@ -1,8 +1,9 @@
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { toApiError } from '@/lib/api/errors';
 import type { AddressInput, CustomerInput } from '@/lib/api/types';
+import { useInvalidate } from '@/lib/use-invalidate';
 import { customerKeys, type CustomerListParams } from './keys';
 import {
   createAddress,
@@ -46,10 +47,7 @@ export function useCustomerLookup(mobile: string | null) {
   return { ...query, isNotFound };
 }
 
-function useInvalidateCustomers() {
-  const queryClient = useQueryClient();
-  return () => void queryClient.invalidateQueries({ queryKey: customerKeys.all });
-}
+const useInvalidateCustomers = () => useInvalidate(customerKeys.all);
 
 export function useSaveCustomer() {
   const invalidate = useInvalidateCustomers();

@@ -1,10 +1,11 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { customerKeys } from '@/features/customers/keys';
 import { orderKeys } from '@/features/orders/keys';
 import type { AreaInput, CancelReasonInput, SettingsInput } from '@/lib/api/types';
 import { dashboardKey } from '@/lib/shared-keys';
+import { useInvalidate } from '@/lib/use-invalidate';
 import { areaKeys, cancelReasonKeys, settingsKeys } from './keys';
 import {
   createArea,
@@ -29,13 +30,7 @@ export function usePublicSettings() {
 }
 
 /** Settings feed the dashboard (alert minutes, captain limit), so it is refetched too. */
-function useInvalidateSettings() {
-  const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: settingsKeys.all });
-    void queryClient.invalidateQueries({ queryKey: dashboardKey });
-  };
-}
+const useInvalidateSettings = () => useInvalidate(settingsKeys.all, dashboardKey);
 
 export function useUpdateSettings() {
   const invalidate = useInvalidateSettings();
@@ -52,11 +47,11 @@ export function useCancelReasons(activeOnly: boolean) {
 }
 
 export function useSaveCancelReason() {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidate(cancelReasonKeys.all);
   return useMutation({
     mutationFn: ({ id, input }: { id?: number; input: CancelReasonInput }) =>
       id ? updateCancelReason(id, input) : createCancelReason(input),
-    onSettled: () => void queryClient.invalidateQueries({ queryKey: cancelReasonKeys.all }),
+    onSettled: invalidate,
   });
 }
 
@@ -66,13 +61,9 @@ export function useAreas(activeOnly: boolean) {
 
 /** A rename shows on addresses and orders too, so those refetch. */
 export function useSaveArea() {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidate(areaKeys.all, customerKeys.all, orderKeys.all);
   return useMutation({
     mutationFn: ({ id, input }: { id?: number; input: AreaInput }) => (id ? updateArea(id, input) : createArea(input)),
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: areaKeys.all });
-      void queryClient.invalidateQueries({ queryKey: customerKeys.all });
-      void queryClient.invalidateQueries({ queryKey: orderKeys.all });
-    },
+    onSettled: invalidate,
   });
 }

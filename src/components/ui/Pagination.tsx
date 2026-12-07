@@ -16,6 +16,31 @@ type PaginationProps = {
   className?: string;
 };
 
+type PageMeta = { current_page: number; last_page: number; per_page?: number; total?: number };
+
+/** The footer of a paginated list card, fed straight from the response `meta`. */
+export function ListPagination({
+  meta,
+  onPageChange,
+  disabled,
+}: {
+  meta: PageMeta;
+  onPageChange: (page: number) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pagination
+      className="border-t border-border"
+      page={meta.current_page}
+      lastPage={meta.last_page}
+      perPage={meta.per_page}
+      total={meta.total}
+      disabled={disabled}
+      onPageChange={onPageChange}
+    />
+  );
+}
+
 /** 1 … 4 5 6 … 12: first, last, and the pages around the current one. */
 function pageItems(page: number, lastPage: number): (number | 'gap')[] {
   const pages = new Set([1, lastPage, page - 1, page, page + 1]);

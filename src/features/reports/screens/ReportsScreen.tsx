@@ -4,12 +4,12 @@ import { FileSpreadsheet } from 'lucide-react';
 import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { DatePicker } from '@/components/ui/DatePicker';
 import { Field } from '@/components/ui/Field';
 import { Select } from '@/components/ui/Select';
+import { TabBar } from '@/components/ui/Tabs';
+import { WorkDayRangeFields } from '@/components/ui/WorkDayRangeFields';
 import { useCaptains } from '@/features/captains/hooks';
 import { toApiError } from '@/lib/api/errors';
-import { cn } from '@/lib/cn';
 import { useUrlParams } from '@/lib/use-url-params';
 import { AbsencesReportTable } from '../components/AbsencesReportTable';
 import { CancellationsReportTable } from '../components/CancellationsReportTable';
@@ -33,11 +33,7 @@ const TYPE_LABELS: Record<ReportType, string> = {
   absences: 'الغياب',
   payments: 'الدفعات',
 };
-
-const toInt = (value: string) => {
-  const n = Number(value);
-  return value && Number.isInteger(n) && n > 0 ? n : null;
-};
+const TYPE_TABS = REPORT_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t] }));
 
 /** Screen 11: four server-computed reports by work-day period (and captain), each exportable to Excel. */
 export function ReportsScreen() {
@@ -50,7 +46,7 @@ export function ReportsScreen() {
   const params: ReportParams = {
     from: url.get('from') || null,
     to: url.get('to') || null,
-    captainId: byCaptain ? toInt(url.get('captain')) : null,
+    captainId: byCaptain ? url.getInt('captain') : null,
   };
 
   const orders = useOrdersReport(params, type === 'orders');
@@ -79,31 +75,21 @@ export function ReportsScreen() {
         </Button>
       }
     >
-      <div role="tablist" aria-label="نوع التقرير" className="flex flex-wrap gap-1 self-start rounded-lg bg-surface-muted p-1">
-        {REPORT_TYPES.map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={type === t}
-            onClick={() => url.set({ type: t === 'orders' ? null : t })}
-            className={cn(
-              'rounded-md px-3 py-1.5 text-sm font-semibold transition-colors',
-              type === t ? 'bg-secondary text-secondary-foreground shadow-card' : 'text-muted hover:text-foreground',
-            )}
-          >
-            {TYPE_LABELS[t]}
-          </button>
-        ))}
-      </div>
+      <TabBar
+        label="نوع التقرير"
+        options={TYPE_TABS}
+        value={type}
+        onChange={(t) => url.set({ type: t === 'orders' ? null : t })}
+        className="self-start"
+      />
 
       <Card className="grid gap-4 p-4 sm:grid-cols-3">
-        <Field label="من يوم عمل" error={fields.from?.[0]}>
-          <DatePicker value={url.get('from')} onChange={(value) => url.set({ from: value })} />
-        </Field>
-        <Field label="إلى يوم عمل" error={fields.to?.[0]}>
-          <DatePicker value={url.get('to')} onChange={(value) => url.set({ to: value })} />
-        </Field>
+        <WorkDayRangeFields
+          from={url.get('from')}
+          to={url.get('to')}
+          onChange={url.set}
+          errors={{ from: fields.from?.[0], to: fields.to?.[0] }}
+        />
         {byCaptain ? (
           <Field label="الكابتن" error={fields.captain_id?.[0]}>
             <Select

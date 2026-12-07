@@ -5,6 +5,7 @@ import { captainKeys } from '@/features/captains/keys';
 import { customerKeys } from '@/features/customers/keys';
 import type { AssignInput, OrderCreateInput, OrderDetail, OrderUpdateInput, PrintType } from '@/lib/api/types';
 import { dashboardKey } from '@/lib/shared-keys';
+import { useInvalidate } from '@/lib/use-invalidate';
 import { orderKeys, type OrderListParams } from './keys';
 import {
   assignOrder,
@@ -44,12 +45,7 @@ function useOrderChanged() {
   const queryClient = useQueryClient();
   return {
     stored: (order: OrderDetail) => queryClient.setQueryData(orderKeys.detail(order.id), order),
-    invalidate: () => {
-      void queryClient.invalidateQueries({ queryKey: orderKeys.all });
-      void queryClient.invalidateQueries({ queryKey: captainKeys.all });
-      void queryClient.invalidateQueries({ queryKey: customerKeys.all });
-      void queryClient.invalidateQueries({ queryKey: dashboardKey });
-    },
+    invalidate: useInvalidate(orderKeys.all, captainKeys.all, customerKeys.all, dashboardKey),
   };
 }
 

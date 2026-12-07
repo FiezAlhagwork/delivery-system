@@ -4,8 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import Link from 'next/link';
 import { Controller, useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -30,21 +29,14 @@ export function AddressFormDialog({ customerId, open, onOpenChange, address }: P
   const save = useSaveAddress(customerId);
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={address ? 'تعديل العنوان' : 'إضافة عنوان'}
       description={address ? 'لا يغيّر الطلبات القديمة.' : undefined}
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={save.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form={formId} loading={save.isPending}>
-            {address ? 'حفظ' : 'إضافة'}
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={save.isPending}
+      submitLabel={address ? 'حفظ' : 'إضافة'}
     >
       <AddressForm
         formId={formId}
@@ -62,7 +54,7 @@ export function AddressFormDialog({ customerId, open, onOpenChange, address }: P
           )
         }
       />
-    </Dialog>
+    </FormDialog>
   );
 }
 

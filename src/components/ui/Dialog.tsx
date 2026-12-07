@@ -63,6 +63,41 @@ export function Dialog({
   );
 }
 
+type FormDialogProps = Omit<DialogProps, 'footer'> & {
+  /** The `id` of the <form> inside, so the footer's submit button can sit outside it. */
+  formId: string;
+  pending: boolean;
+  submitLabel?: string;
+  submitVariant?: Extract<ButtonVariant, 'primary' | 'danger'>;
+  cancelLabel?: string;
+};
+
+/** A dialog around a form: cancel + submit in the footer, both locked while the request runs. */
+export function FormDialog({
+  formId,
+  pending,
+  submitLabel = 'حفظ',
+  submitVariant = 'primary',
+  cancelLabel = 'إلغاء',
+  ...props
+}: FormDialogProps) {
+  return (
+    <Dialog
+      {...props}
+      footer={
+        <>
+          <Button variant="outline" onClick={() => props.onOpenChange(false)} disabled={pending}>
+            {cancelLabel}
+          </Button>
+          <Button type="submit" form={formId} variant={submitVariant} loading={pending}>
+            {submitLabel}
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
 type ConfirmDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;

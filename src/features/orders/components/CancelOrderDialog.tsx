@@ -3,8 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -31,22 +30,17 @@ export function CancelOrderDialog({ order, open, onOpenChange }: Props) {
   const options = (reasons.data ?? []).map((reason) => ({ value: String(reason.id), label: reason.text }));
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={`إلغاء الطلب #${order.number}`}
       description="الملغى لا يدخل رصيد الكابتن، ويتحرّر الكابتن إن لم يبقَ معه طلب."
       size="sm"
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={cancel.isPending}>
-            رجوع
-          </Button>
-          <Button variant="danger" type="submit" form={formId} loading={cancel.isPending}>
-            إلغاء الطلب
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={cancel.isPending}
+      submitLabel="إلغاء الطلب"
+      submitVariant="danger"
+      cancelLabel="رجوع"
     >
       <form
         id={formId}
@@ -80,6 +74,6 @@ export function CancelOrderDialog({ order, open, onOpenChange }: Props) {
           <Textarea {...form.register('cancel_note')} rows={2} />
         </Field>
       </form>
-    </Dialog>
+    </FormDialog>
   );
 }

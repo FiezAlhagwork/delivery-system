@@ -5,13 +5,13 @@ import { useState } from 'react';
 import { PageShell } from '@/components/layout/PageShell';
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
-import { Card, EmptyState, Skeleton } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
+import { QueryState } from '@/components/ui/QueryState';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Menu, type MenuItem } from '@/components/ui/Menu';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
-import { toast } from '@/components/ui/Toast';
 import { ROLE_LABELS } from '@/config/navigation';
-import { toastActionError } from '@/lib/api/form-errors';
+import { actionCallbacks } from '@/lib/api/form-errors';
 import type { User } from '@/lib/api/types';
 import { useMe } from '@/lib/auth/use-me';
 import { cn } from '@/lib/cn';
@@ -34,45 +34,36 @@ export function UsersScreen() {
       }
     >
       <Card>
-        {users.isPending ? (
-          <div className="flex flex-col gap-3 p-4">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-10" />
-            ))}
-          </div>
-        ) : users.isError ? (
-          <EmptyState
-            icon={<UserCog />}
-            title="تعذّر تحميل المستخدمين"
-            action={
-              <Button variant="outline" onClick={() => void users.refetch()}>
-                إعادة المحاولة
-              </Button>
-            }
-          />
-        ) : users.data.length === 0 ? (
-          <EmptyState icon={<UserCog />} title="لا يوجد مستخدمون" />
-        ) : (
-          <Table>
-            <THead>
-              <tr>
-                <TH>المستخدم</TH>
-                <TH>الإيميل</TH>
-                <TH>الدور</TH>
-                <TH>الحالة</TH>
-                <TH>أُضيف</TH>
-                <TH className="w-12">
-                  <span className="sr-only">إجراءات</span>
-                </TH>
-              </tr>
-            </THead>
-            <TBody>
-              {users.data.map((user) => (
-                <UserRow key={user.id} user={user} />
-              ))}
-            </TBody>
-          </Table>
-        )}
+        <QueryState
+          query={users}
+          icon={<UserCog />}
+          errorTitle="تعذّر تحميل المستخدمين"
+          isEmpty={(list) => list.length === 0}
+          emptyTitle="لا يوجد مستخدمون"
+          rows={4}
+        >
+          {(list) => (
+            <Table>
+              <THead>
+                <tr>
+                  <TH>المستخدم</TH>
+                  <TH>الإيميل</TH>
+                  <TH>الدور</TH>
+                  <TH>الحالة</TH>
+                  <TH>أُضيف</TH>
+                  <TH className="w-12">
+                    <span className="sr-only">إجراءات</span>
+                  </TH>
+                </tr>
+              </THead>
+              <TBody>
+                {list.map((user) => (
+                  <UserRow key={user.id} user={user} />
+                ))}
+              </TBody>
+            </Table>
+          )}
+        </QueryState>
       </Card>
 
       <UserFormDialog open={adding} onOpenChange={setAdding} />
@@ -95,11 +86,7 @@ function UserRow({ user }: { user: User }) {
       : {
           label: 'إعادة تفعيل',
           icon: <Power />,
-          onSelect: () =>
-            setActive.mutate(
-              { id: user.id, active: true },
-              { onSuccess: () => toast('أُعيد تفعيل الحساب', { type: 'success' }), onError: toastActionError },
-            ),
+          onSelect: () => setActive.mutate({ id: user.id, active: true }, actionCallbacks('أُعيد تفعيل الحساب')),
         },
   );
 
@@ -145,11 +132,7 @@ function UserRow({ user }: { user: User }) {
           onConfirm={() =>
             setActive.mutate(
               { id: user.id, active: false },
-              {
-                onSuccess: () => toast('أُوقف الحساب', { type: 'success' }),
-                onError: toastActionError,
-                onSettled: () => setConfirmDeactivate(false),
-              },
+              actionCallbacks('أُوقف الحساب', () => setConfirmDeactivate(false)),
             )
           }
         />

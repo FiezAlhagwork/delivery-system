@@ -5,8 +5,7 @@ import { useState } from 'react';
 import { IconButton } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Menu, type MenuItem } from '@/components/ui/Menu';
-import { toast } from '@/components/ui/Toast';
-import { toastActionError } from '@/lib/api/form-errors';
+import { actionCallbacks } from '@/lib/api/form-errors';
 import type { CaptainWithStatus } from '@/lib/api/types';
 import { usePermission } from '@/lib/auth/use-me';
 import { useMarkPresent, useSetCaptainActive } from '../hooks';
@@ -36,10 +35,8 @@ export function CaptainActions({ captain }: { captain: CaptainWithStatus }) {
             label: 'تسجيل حضور',
             icon: <UserCheck />,
             onSelect: () =>
-              present.mutate(captain.id, {
-                onSuccess: () => toast('عاد الكابتن متاحاً', { type: 'success' }),
-                onError: toastActionError,
-              }),
+              present.mutate(captain.id, actionCallbacks('عاد الكابتن متاحاً')),
+
           }
         : { label: 'تسجيل غياب اليوم', icon: <UserX />, onSelect: () => setAbsenceOpen(true) },
     );
@@ -52,10 +49,8 @@ export function CaptainActions({ captain }: { captain: CaptainWithStatus }) {
             label: 'إعادة تفعيل',
             icon: <Power />,
             onSelect: () =>
-              setActive.mutate(
-                { id: captain.id, active: true },
-                { onSuccess: () => toast('أُعيد تفعيل الكابتن', { type: 'success' }), onError: toastActionError },
-              ),
+              setActive.mutate({ id: captain.id, active: true }, actionCallbacks('أُعيد تفعيل الكابتن')),
+
           },
     );
   }
@@ -85,11 +80,7 @@ export function CaptainActions({ captain }: { captain: CaptainWithStatus }) {
         onConfirm={() =>
           setActive.mutate(
             { id: captain.id, active: false },
-            {
-              onSuccess: () => toast('أُوقف الكابتن', { type: 'success' }),
-              onError: toastActionError,
-              onSettled: () => setConfirmDeactivate(false),
-            },
+            actionCallbacks('أُوقف الكابتن', () => setConfirmDeactivate(false)),
           )
         }
       />

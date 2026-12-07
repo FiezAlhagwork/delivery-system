@@ -1,14 +1,13 @@
 'use client';
 
-import { ArrowRight, Calculator, HandCoins, Receipt, Truck, Undo2 } from 'lucide-react';
+import { Calculator, HandCoins, Receipt, Truck, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { PageShell } from '@/components/layout/PageShell';
+import { DetailState } from '@/components/layout/DetailState';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui/Card';
+import { Card, CardBody, CardHeader, EmptyState } from '@/components/ui/Card';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
-import { toApiError } from '@/lib/api/errors';
 import type { CaptainAccountDetail, Payment } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatMoney } from '@/lib/format';
@@ -17,55 +16,21 @@ import { PaymentDialog } from '../components/PaymentDialog';
 import { useAccount } from '../hooks';
 
 export function AccountDetailScreen({ captainId }: { captainId: number }) {
-  const account = useAccount(captainId);
-
-  if (account.isPending) {
-    return (
-      <PageShell>
-        <Skeleton className="h-36" />
-        <Skeleton className="h-64" />
-      </PageShell>
-    );
-  }
-
-  if (account.isError) {
-    const notFound = toApiError(account.error).status === 404;
-    return (
-      <PageShell>
-        <Card>
-          <EmptyState
-            icon={<Calculator />}
-            title={notFound ? 'الكابتن غير موجود' : 'تعذّر تحميل الحساب'}
-            action={
-              notFound ? (
-                <BackLink className="self-center" />
-              ) : (
-                <Button variant="outline" onClick={() => void account.refetch()}>
-                  إعادة المحاولة
-                </Button>
-              )
-            }
-          />
-        </Card>
-      </PageShell>
-    );
-  }
-
   return (
-    <PageShell>
-      <BackLink />
-      <SummaryCard account={account.data} />
-      <PaymentsCard payments={account.data.payments} />
-    </PageShell>
-  );
-}
-
-function BackLink({ className = 'self-start' }: { className?: string }) {
-  return (
-    <Button variant="ghost" size="sm" className={className} nativeButton={false} render={<Link href="/accounting" />}>
-      <ArrowRight className="size-4 ltr:rotate-180" aria-hidden />
-      كل الحسابات
-    </Button>
+    <DetailState
+      query={useAccount(captainId)}
+      icon={<Calculator />}
+      notFoundTitle="الكابتن غير موجود"
+      errorTitle="تعذّر تحميل الحساب"
+      back={{ href: '/accounting', label: 'كل الحسابات' }}
+    >
+      {(account) => (
+        <>
+          <SummaryCard account={account} />
+          <PaymentsCard payments={account.payments} />
+        </>
+      )}
+    </DetailState>
   );
 }
 

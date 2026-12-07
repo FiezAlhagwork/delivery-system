@@ -6,8 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { toast } from '@/components/ui/Toast';
@@ -29,21 +28,14 @@ export function CustomerFormDialog({ open, onOpenChange, customer }: Props) {
   const save = useSaveCustomer();
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={customer ? 'تعديل الزبون' : 'إضافة زبون'}
       description={customer ? 'لا يغيّر الطلبات والفواتير القديمة.' : undefined}
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={save.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form={formId} loading={save.isPending}>
-            {customer ? 'حفظ' : 'إضافة'}
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={save.isPending}
+      submitLabel={customer ? 'حفظ' : 'إضافة'}
     >
       <CustomerForm
         formId={formId}
@@ -66,7 +58,7 @@ export function CustomerFormDialog({ open, onOpenChange, customer }: Props) {
           )
         }
       />
-    </Dialog>
+    </FormDialog>
   );
 }
 

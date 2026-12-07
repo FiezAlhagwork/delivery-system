@@ -3,8 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
 import { toast } from '@/components/ui/Toast';
@@ -25,22 +24,17 @@ export function CancelPaymentDialog({ captainId, payment, open, onOpenChange }: 
   const cancel = useCancelLastPayment(captainId);
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       size="sm"
       title="إلغاء آخر دفعة"
       description={`${formatMoney(payment.amount)} ل.س، ${formatDateTime(payment.paid_at)}. تنفتح الطلبات التي أقفلتها ويرجع المبلغ للرصيد.`}
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={cancel.isPending}>
-            رجوع
-          </Button>
-          <Button type="submit" form={formId} variant="danger" loading={cancel.isPending}>
-            إلغاء الدفعة
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={cancel.isPending}
+      submitLabel="إلغاء الدفعة"
+      submitVariant="danger"
+      cancelLabel="رجوع"
     >
       {open ? (
         <CancelForm
@@ -61,7 +55,7 @@ export function CancelPaymentDialog({ captainId, payment, open, onOpenChange }: 
           }
         />
       ) : null}
-    </Dialog>
+    </FormDialog>
   );
 }
 

@@ -1,8 +1,9 @@
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import type { CaptainInput } from '@/lib/api/types';
 import { dashboardKey } from '@/lib/shared-keys';
+import { useInvalidate } from '@/lib/use-invalidate';
 import { captainKeys, type CaptainListParams } from './keys';
 import {
   activateCaptain,
@@ -39,13 +40,7 @@ export function useCaptain(id: number) {
 }
 
 /** Captain changes move the board and the dashboard; a 409 also means our copy is stale. */
-function useInvalidateCaptains() {
-  const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: captainKeys.all });
-    void queryClient.invalidateQueries({ queryKey: dashboardKey });
-  };
-}
+const useInvalidateCaptains = () => useInvalidate(captainKeys.all, dashboardKey);
 
 export function useSaveCaptain() {
   const invalidate = useInvalidateCaptains();

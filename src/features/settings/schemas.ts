@@ -28,17 +28,9 @@ export const settingsSchema = z
 export type SettingsFormInput = z.input<typeof settingsSchema>;
 export type SettingsFormOutput = z.output<typeof settingsSchema>;
 
-export const cancelReasonSchema = z.object({
-  text: z.string().trim().min(1, 'أدخل السبب').max(100, 'السبب 100 حرف كحد أقصى'),
-});
-
-export type CancelReasonFormValues = z.infer<typeof cancelReasonSchema>;
-
-export const areaSchema = z.object({
-  name: z.string().trim().min(1, 'أدخل اسم المنطقة').max(100, 'الاسم 100 حرف كحد أقصى'),
-});
-
-export type AreaFormValues = z.infer<typeof areaSchema>;
+/** The one text field of the cancel-reason and area forms (LookupListCard). */
+export const cancelReasonText = z.string().trim().min(1, 'أدخل السبب').max(100, 'السبب 100 حرف كحد أقصى');
+export const areaName = z.string().trim().min(1, 'أدخل اسم المنطقة').max(100, 'الاسم 100 حرف كحد أقصى');
 
 export const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 export const LOGO_TYPES = ['image/png', 'image/jpeg'];

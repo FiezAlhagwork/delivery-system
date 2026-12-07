@@ -1,13 +1,12 @@
 'use client';
 
-import { ArrowRight, CalendarX, ClipboardList, MessageCircle, Phone, Truck } from 'lucide-react';
+import { CalendarX, ClipboardList, MessageCircle, Phone, Truck } from 'lucide-react';
 import Link from 'next/link';
-import { PageShell } from '@/components/layout/PageShell';
+import { DetailState } from '@/components/layout/DetailState';
 import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui/Card';
+import { Card, CardBody, CardHeader, EmptyState } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
-import { toApiError } from '@/lib/api/errors';
 import type { CaptainDetail } from '@/lib/api/types';
 import { usePermission } from '@/lib/auth/use-me';
 import { formatDateTime, formatMoney, formatTime, formatWorkDay } from '@/lib/format';
@@ -15,56 +14,22 @@ import { CaptainActions } from '../components/CaptainActions';
 import { useCaptain } from '../hooks';
 
 export function CaptainDetailScreen({ id }: { id: number }) {
-  const captain = useCaptain(id);
-
-  if (captain.isPending) {
-    return (
-      <PageShell>
-        <Skeleton className="h-36" />
-        <Skeleton className="h-64" />
-      </PageShell>
-    );
-  }
-
-  if (captain.isError) {
-    const notFound = toApiError(captain.error).status === 404;
-    return (
-      <PageShell>
-        <Card>
-          <EmptyState
-            icon={<Truck />}
-            title={notFound ? 'الكابتن غير موجود' : 'تعذّر تحميل الكابتن'}
-            action={
-              notFound ? (
-                <BackLink className="self-center" />
-              ) : (
-                <Button variant="outline" onClick={() => void captain.refetch()}>
-                  إعادة المحاولة
-                </Button>
-              )
-            }
-          />
-        </Card>
-      </PageShell>
-    );
-  }
-
   return (
-    <PageShell>
-      <BackLink />
-      <ProfileCard captain={captain.data} />
-      <OpenOrdersCard captain={captain.data} />
-      <AbsencesCard captain={captain.data} />
-    </PageShell>
-  );
-}
-
-function BackLink({ className = 'self-start' }: { className?: string }) {
-  return (
-    <Button variant="ghost" size="sm" className={className} nativeButton={false} render={<Link href="/captains" />}>
-      <ArrowRight className="size-4 ltr:rotate-180" aria-hidden />
-      كل الكباتن
-    </Button>
+    <DetailState
+      query={useCaptain(id)}
+      icon={<Truck />}
+      notFoundTitle="الكابتن غير موجود"
+      errorTitle="تعذّر تحميل الكابتن"
+      back={{ href: '/captains', label: 'كل الكباتن' }}
+    >
+      {(captain) => (
+        <>
+          <ProfileCard captain={captain} />
+          <OpenOrdersCard captain={captain} />
+          <AbsencesCard captain={captain} />
+        </>
+      )}
+    </DetailState>
   );
 }
 

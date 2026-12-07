@@ -4,13 +4,14 @@ import { ChevronDown, History } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/Button';
-import { Card, EmptyState, Skeleton } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
-import { DatePicker } from '@/components/ui/DatePicker';
-import { Pagination } from '@/components/ui/Pagination';
+import { ListPagination } from '@/components/ui/Pagination';
+import { QueryState } from '@/components/ui/QueryState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Select } from '@/components/ui/Select';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
+import { WorkDayRangeFields } from '@/components/ui/WorkDayRangeFields';
 import { useUsers } from '@/features/users/hooks';
 import type { ActivityEvent, ActivityLog, EntityType } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
@@ -29,10 +30,6 @@ const optionsOf = <K extends string>(labels: Record<K, string>) => [
 const ENTITY_OPTIONS = optionsOf(ENTITY_LABELS);
 const EVENT_OPTIONS = optionsOf(EVENT_LABELS);
 
-const toInt = (value: string) => {
-  const n = Number(value);
-  return value && Number.isInteger(n) && n > 0 ? n : null;
-};
 
 export function ActivityLogScreen() {
   const url = useUrlParams();
@@ -40,8 +37,8 @@ export function ActivityLogScreen() {
 
   const params: ActivityLogParams = {
     page: url.getPage(),
-    orderNumber: toInt(url.get('order')),
-    userId: toInt(url.get('user')),
+    orderNumber: url.getInt('order'),
+    userId: url.getInt('user'),
     entityType: (url.get('entity') || null) as EntityType | null,
     event: (url.get('event') || null) as ActivityEvent | null,
     from: url.get('from') || null,
@@ -49,8 +46,7 @@ export function ActivityLogScreen() {
   };
   const logs = useActivityLogs(params);
 
-  /** Any filter change starts again from page 1. */
-  const filter = (updates: Record<string, string | null>) => url.set({ ...updates, page: null });
+  const filter = url.setFilter;
   const fromSelect = (value: string | null) => (value === ALL ? null : value);
 
   const userOptions = [
@@ -89,63 +85,42 @@ export function ActivityLogScreen() {
             onChange={(value) => filter({ event: fromSelect(value) })}
           />
         </Field>
-        <Field label="من يوم عمل">
-          <DatePicker value={url.get('from')} onChange={(value) => filter({ from: value })} />
-        </Field>
-        <Field label="إلى يوم عمل">
-          <DatePicker value={url.get('to')} onChange={(value) => filter({ to: value })} />
-        </Field>
+        <WorkDayRangeFields from={url.get('from')} to={url.get('to')} onChange={filter} />
+
       </Card>
 
       <Card>
-        {logs.isPending ? (
-          <div className="flex flex-col gap-3 p-4">
-            {Array.from({ length: 8 }, (_, i) => (
-              <Skeleton key={i} className="h-10" />
-            ))}
-          </div>
-        ) : logs.isError ? (
-          <EmptyState
-            icon={<History />}
-            title="تعذّر تحميل السجل"
-            action={
-              <Button variant="outline" onClick={() => void logs.refetch()}>
-                إعادة المحاولة
-              </Button>
-            }
-          />
-        ) : logs.data.data.length === 0 ? (
-          <EmptyState icon={<History />} title="لا يوجد عمليات مطابقة" />
-        ) : (
-          <>
-            <Table className={logs.isPlaceholderData ? 'opacity-60' : undefined}>
-              <THead>
-                <tr>
-                  <TH>الوقت</TH>
-                  <TH>المستخدم</TH>
-                  <TH>العملية</TH>
-                  <TH className="w-28">
-                    <span className="sr-only">التفاصيل</span>
-                  </TH>
-                </tr>
-              </THead>
-              <TBody>
-                {logs.data.data.map((log) => (
-                  <LogRow key={log.id} log={log} />
-                ))}
-              </TBody>
-            </Table>
-            <Pagination
-              className="border-t border-border"
-              page={logs.data.meta.current_page}
-              lastPage={logs.data.meta.last_page}
-              perPage={logs.data.meta.per_page}
-              total={logs.data.meta.total}
-              disabled={logs.isPlaceholderData}
-              onPageChange={(next) => url.set({ page: next > 1 ? next : null })}
-            />
-          </>
-        )}
+        <QueryState
+          query={logs}
+          icon={<History />}
+          errorTitle="تعذّر تحميل السجل"
+          isEmpty={(list) => list.data.length === 0}
+          emptyTitle="لا يوجد عمليات مطابقة"
+          rows={8}
+        >
+          {(list) => (
+            <>
+              <Table>
+                <THead>
+                  <tr>
+                    <TH>الوقت</TH>
+                    <TH>المستخدم</TH>
+                    <TH>العملية</TH>
+                    <TH className="w-28">
+                      <span className="sr-only">التفاصيل</span>
+                    </TH>
+                  </tr>
+                </THead>
+                <TBody>
+                  {list.data.map((log) => (
+                    <LogRow key={log.id} log={log} />
+                  ))}
+                </TBody>
+              </Table>
+              <ListPagination meta={list.meta} disabled={logs.isPlaceholderData} onPageChange={url.setPage} />
+            </>
+          )}
+        </QueryState>
       </Card>
     </PageShell>
   );

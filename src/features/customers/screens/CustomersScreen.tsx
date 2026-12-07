@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/Button';
-import { Card, EmptyState, Skeleton } from '@/components/ui/Card';
-import { Pagination } from '@/components/ui/Pagination';
+import { Card } from '@/components/ui/Card';
+import { ListPagination } from '@/components/ui/Pagination';
+import { QueryState } from '@/components/ui/QueryState';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
 import { Can } from '@/lib/auth/Can';
@@ -28,7 +29,7 @@ export function CustomersScreen() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchInput
           value={q}
-          onSearch={(value) => url.set({ q: value, page: null })}
+          onSearch={(value) => url.setFilter({ q: value })}
           placeholder="ابحث بالاسم أو الرقم"
           className="max-w-sm"
         />
@@ -41,70 +42,50 @@ export function CustomersScreen() {
       </div>
 
       <Card>
-        {customers.isPending ? (
-          <div className="flex flex-col gap-3 p-4">
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} className="h-10" />
-            ))}
-          </div>
-        ) : customers.isError ? (
-          <EmptyState
-            icon={<Users />}
-            title="تعذّر تحميل الزبائن"
-            action={
-              <Button variant="outline" onClick={() => void customers.refetch()}>
-                إعادة المحاولة
-              </Button>
-            }
-          />
-        ) : customers.data.data.length === 0 ? (
-          <EmptyState
-            icon={<Users />}
-            title={q ? 'لا يوجد زبون مطابق' : 'لا يوجد زبائن بعد'}
-            description={q ? 'جرّب جزءاً من الاسم أو 3 أرقام من الموبايل على الأقل.' : undefined}
-          />
-        ) : (
-          <>
-            <Table className={customers.isPlaceholderData ? 'opacity-60' : undefined}>
-              <THead>
-                <tr>
-                  <TH>الزبون</TH>
-                  <TH>الموبايل</TH>
-                  <TH>الطلبات</TH>
-                  <TH>أُضيف</TH>
-                </tr>
-              </THead>
-              <TBody>
-                {customers.data.data.map((customer) => (
-                  <TR key={customer.id}>
-                    <TD label="الزبون">
-                      <Link
-                        href={`/customers/${customer.id}`}
-                        className="font-semibold whitespace-nowrap underline-offset-4 hover:underline"
-                      >
-                        {customer.name}
-                      </Link>
-                    </TD>
-                    <TD label="الموبايل" className="tabular-nums">
-                      {customer.mobile}
-                    </TD>
-                    <TD label="الطلبات" className="tabular-nums">{customer.orders_count}</TD>
-                    <TD label="أُضيف" className="text-muted">{formatDate(customer.created_at)}</TD>
-                  </TR>
-                ))}
-              </TBody>
-            </Table>
-            <Pagination
-              className="border-t border-border"
-              page={customers.data.meta.current_page}
-              lastPage={customers.data.meta.last_page}
-              perPage={customers.data.meta.per_page}
-              total={customers.data.meta.total}
-              disabled={customers.isPlaceholderData}
-              onPageChange={(next) => url.set({ page: next > 1 ? next : null })}
-            />
-          </>
-        )}
+        <QueryState
+          query={customers}
+          icon={<Users />}
+          errorTitle="تعذّر تحميل الزبائن"
+          isEmpty={(list) => list.data.length === 0}
+          emptyTitle={q ? 'لا يوجد زبون مطابق' : 'لا يوجد زبائن بعد'}
+          emptyDescription={q ? 'جرّب جزءاً من الاسم أو 3 أرقام من الموبايل على الأقل.' : undefined}
+          rows={6}
+        >
+          {(list) => (
+            <>
+              <Table>
+                <THead>
+                  <tr>
+                    <TH>الزبون</TH>
+                    <TH>الموبايل</TH>
+                    <TH>الطلبات</TH>
+                    <TH>أُضيف</TH>
+                  </tr>
+                </THead>
+                <TBody>
+                  {list.data.map((customer) => (
+                    <TR key={customer.id}>
+                      <TD label="الزبون">
+                        <Link
+                          href={`/customers/${customer.id}`}
+                          className="font-semibold whitespace-nowrap underline-offset-4 hover:underline"
+                        >
+                          {customer.name}
+                        </Link>
+                      </TD>
+                      <TD label="الموبايل" className="tabular-nums">
+                        {customer.mobile}
+                      </TD>
+                      <TD label="الطلبات" className="tabular-nums">{customer.orders_count}</TD>
+                      <TD label="أُضيف" className="text-muted">{formatDate(customer.created_at)}</TD>
+                    </TR>
+                  ))}
+                </TBody>
+              </Table>
+              <ListPagination meta={list.meta} disabled={customers.isPlaceholderData} onPageChange={url.setPage} />
+            </>
+            )}
+        </QueryState>
       </Card>
 
       <CustomerFormDialog open={adding} onOpenChange={setAdding} />

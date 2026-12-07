@@ -1,18 +1,15 @@
 'use client';
 
-import { ArrowRight, Clock, EyeOff, MapPin, MoreHorizontal, Pencil, Phone, Plus, Users } from 'lucide-react';
-import Link from 'next/link';
+import { Clock, EyeOff, MapPin, MoreHorizontal, Pencil, Phone, Plus, Users } from 'lucide-react';
 import { useState } from 'react';
-import { PageShell } from '@/components/layout/PageShell';
+import { DetailState } from '@/components/layout/DetailState';
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Menu } from '@/components/ui/Menu';
 import { Switch } from '@/components/ui/Switch';
-import { toast } from '@/components/ui/Toast';
-import { toApiError } from '@/lib/api/errors';
-import { toastActionError } from '@/lib/api/form-errors';
+import { actionCallbacks } from '@/lib/api/form-errors';
 import type { Address, CustomerDetail } from '@/lib/api/types';
 import { Can } from '@/lib/auth/Can';
 import { usePermission } from '@/lib/auth/use-me';
@@ -27,59 +24,33 @@ export function CustomerDetailScreen({ id }: { id: number }) {
   const [showHidden, setShowHidden] = useState(false);
   const customer = useCustomer(id, showHidden);
 
-  if (customer.isPending) {
-    return (
-      <PageShell>
-        <Skeleton className="h-32" />
-        <Skeleton className="h-64" />
-      </PageShell>
-    );
-  }
-
-  if (customer.isError) {
-    const notFound = toApiError(customer.error).status === 404;
-    return (
-      <PageShell>
-        <Card>
-          <EmptyState
-            icon={<Users />}
-            title={notFound ? 'الزبون غير موجود' : 'تعذّر تحميل الزبون'}
-            action={
-              notFound ? (
-                <BackLink className="self-center" />
-              ) : (
-                <Button variant="outline" onClick={() => void customer.refetch()}>
-                  إعادة المحاولة
-                </Button>
-              )
-            }
+  return (
+    <DetailState
+      query={customer}
+      icon={<Users />}
+      notFoundTitle="الزبون غير موجود"
+      errorTitle="تعذّر تحميل الزبون"
+      back={{ href: '/customers', label: 'كل الزبائن' }}
+      loading={
+        <>
+          <Skeleton className="h-32" />
+          <Skeleton className="h-64" />
+        </>
+      }
+    >
+      {(data) => (
+        <>
+          <ProfileCard customer={data} />
+          <AddressesCard
+            customer={data}
+            showHidden={showHidden}
+            onShowHiddenChange={setShowHidden}
+            refreshing={customer.isPlaceholderData}
           />
-        </Card>
-      </PageShell>
-    );
-  }
-
-  return (
-    <PageShell>
-      <BackLink />
-      <ProfileCard customer={customer.data} />
-      <AddressesCard
-        customer={customer.data}
-        showHidden={showHidden}
-        onShowHiddenChange={setShowHidden}
-        refreshing={customer.isPlaceholderData}
-      />
-      <CustomerOrdersCard customerId={customer.data.id} />
-    </PageShell>
-  );
-}
-
-function BackLink({ className = 'self-start' }: { className?: string }) {
-  return (
-    <Button variant="ghost" size="sm" className={className} nativeButton={false} render={<Link href="/customers" />}>
-      <ArrowRight className="size-4 ltr:rotate-180" aria-hidden />
-      كل الزبائن
-    </Button>
+          <CustomerOrdersCard customerId={data.id} />
+        </>
+      )}
+    </DetailState>
   );
 }
 
@@ -224,11 +195,8 @@ function AddressRow({ customerId, address }: { customerId: number; address: Addr
             variant="danger"
             loading={hide.isPending}
             onConfirm={() =>
-              hide.mutate(address.id, {
-                onSuccess: () => toast('أُخفي العنوان', { type: 'success' }),
-                onError: toastActionError,
-                onSettled: () => setConfirmHide(false),
-              })
+              hide.mutate(address.id, actionCallbacks('أُخفي العنوان', () => setConfirmHide(false)))
+
             }
           />
         </>

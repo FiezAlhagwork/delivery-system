@@ -3,8 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
 import { toast } from '@/components/ui/Toast';
@@ -24,22 +23,15 @@ export function AbsenceDialog({
   const absent = useMarkAbsent();
 
   return (
-    <Dialog
+    <FormDialog
       open={captain !== null}
       onOpenChange={onOpenChange}
       size="sm"
       title={`تسجيل ${captain?.name ?? ''} غائباً اليوم`}
       description="يعود حاضراً تلقائياً مع بداية يوم العمل التالي."
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={absent.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form={formId} loading={absent.isPending}>
-            تسجيل الغياب
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={absent.isPending}
+      submitLabel="تسجيل الغياب"
     >
       {captain ? (
         <AbsenceForm
@@ -61,7 +53,7 @@ export function AbsenceDialog({
           }
         />
       ) : null}
-    </Dialog>
+    </FormDialog>
   );
 }
 

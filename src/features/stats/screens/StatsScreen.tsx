@@ -2,10 +2,10 @@
 
 import { ChartColumn } from 'lucide-react';
 import { PageShell } from '@/components/layout/PageShell';
-import { Button } from '@/components/ui/Button';
 import { Card, EmptyState, Skeleton } from '@/components/ui/Card';
-import { DatePicker } from '@/components/ui/DatePicker';
-import { Field } from '@/components/ui/Field';
+import { RetryButton } from '@/components/ui/QueryState';
+import { TabBar } from '@/components/ui/Tabs';
+import { WorkDayRangeFields } from '@/components/ui/WorkDayRangeFields';
 import { useDashboard } from '@/features/dashboard/hooks';
 import { toApiError } from '@/lib/api/errors';
 import { cn } from '@/lib/cn';
@@ -43,29 +43,24 @@ export function StatsScreen() {
   return (
     <PageShell>
       <Card className="flex flex-wrap items-end gap-4 p-4">
-        <div role="group" aria-label="فترة جاهزة" className="flex flex-wrap gap-1 rounded-lg bg-surface-muted p-1">
-          {PRESETS.map((days) => (
-            <button
-              key={days}
-              type="button"
-              aria-pressed={isActive(days)}
-              disabled={days !== DEFAULT_DAYS && !today}
-              onClick={() => url.set(presetRange(days))}
-              className={cn(
-                'rounded-md px-3 py-1.5 text-sm font-semibold transition-colors disabled:opacity-50',
-                isActive(days) ? 'bg-secondary text-secondary-foreground shadow-card' : 'text-muted hover:text-foreground',
-              )}
-            >
-              {days === 365 ? 'سنة' : `${days} يوم`}
-            </button>
-          ))}
-        </div>
-        <Field label="من يوم عمل" error={fields.from?.[0]} className="min-w-44">
-          <DatePicker value={url.get('from')} onChange={(value) => url.set({ from: value })} />
-        </Field>
-        <Field label="إلى يوم عمل" error={fields.to?.[0]} className="min-w-44">
-          <DatePicker value={url.get('to')} onChange={(value) => url.set({ to: value })} />
-        </Field>
+        <TabBar
+          mode="toggle"
+          label="فترة جاهزة"
+          options={PRESETS.map((days) => ({
+            value: String(days),
+            label: days === 365 ? 'سنة' : `${days} يوم`,
+            disabled: days !== DEFAULT_DAYS && !today,
+          }))}
+          value={String(PRESETS.find(isActive) ?? '')}
+          onChange={(days) => url.set(presetRange(Number(days)))}
+        />
+        <WorkDayRangeFields
+          from={url.get('from')}
+          to={url.get('to')}
+          onChange={url.set}
+          errors={{ from: fields.from?.[0], to: fields.to?.[0] }}
+          className="min-w-44"
+        />
       </Card>
 
       {stats.isPending ? (
@@ -82,11 +77,7 @@ export function StatsScreen() {
           <EmptyState
             icon={<ChartColumn />}
             title="تعذّر تحميل الإحصائيات"
-            action={
-              <Button variant="outline" onClick={() => void stats.refetch()}>
-                إعادة المحاولة
-              </Button>
-            }
+            action={<RetryButton onRetry={stats.refetch} />}
           />
         </Card>
       ) : (

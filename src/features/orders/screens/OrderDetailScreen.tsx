@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  ArrowRight,
   CalendarDays,
   ClipboardList,
   Clock,
@@ -16,11 +15,9 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { PageShell } from '@/components/layout/PageShell';
+import { DetailState } from '@/components/layout/DetailState';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui/Card';
-import { toApiError } from '@/lib/api/errors';
+import { Card, CardBody, CardHeader, Skeleton } from '@/components/ui/Card';
 import type { OrderDetail } from '@/lib/api/types';
 import { formatDate, formatDateTime, formatMoney, formatOldCurrency, formatTime } from '@/lib/format';
 import { OrderActions } from '../components/OrderActions';
@@ -30,70 +27,41 @@ import { useOrder } from '../hooks';
 import { DELIVERY_METHOD_LABELS, HISTORY_EVENT_LABELS } from '../labels';
 
 export function OrderDetailScreen({ id }: { id: number }) {
-  const order = useOrder(id);
-
-  if (order.isPending) {
-    return (
-      <PageShell>
-        <Skeleton className="h-28" />
-        <div className="grid gap-6 lg:grid-cols-3">
-          <Skeleton className="h-72 lg:col-span-2" />
-          <Skeleton className="h-72" />
-        </div>
-      </PageShell>
-    );
-  }
-
-  if (order.isError) {
-    const notFound = toApiError(order.error).status === 404;
-    return (
-      <PageShell>
-        <Card>
-          <EmptyState
-            icon={<ClipboardList />}
-            title={notFound ? 'الطلب غير موجود' : 'تعذّر تحميل الطلب'}
-            action={
-              notFound ? (
-                <BackLink className="self-center" />
-              ) : (
-                <Button variant="outline" onClick={() => void order.refetch()}>
-                  إعادة المحاولة
-                </Button>
-              )
-            }
-          />
-        </Card>
-      </PageShell>
-    );
-  }
-
-  const data = order.data;
   return (
-    <PageShell>
-      <BackLink />
-      <HeaderCard order={data} />
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          <BodyCard order={data} />
-          <HistoryCard order={data} />
-        </div>
-        <div className="flex flex-col gap-6">
-          <CustomerCard order={data} />
-          <CaptainCard order={data} />
-          <MoneyCard order={data} />
-          <PrintsCard order={data} />
-        </div>
-      </div>
-    </PageShell>
-  );
-}
-
-function BackLink({ className = 'self-start' }: { className?: string }) {
-  return (
-    <Button variant="ghost" size="sm" className={className} nativeButton={false} render={<Link href="/orders" />}>
-      <ArrowRight className="size-4 ltr:rotate-180" aria-hidden />
-      كل الطلبات
-    </Button>
+    <DetailState
+      query={useOrder(id)}
+      icon={<ClipboardList />}
+      notFoundTitle="الطلب غير موجود"
+      errorTitle="تعذّر تحميل الطلب"
+      back={{ href: '/orders', label: 'كل الطلبات' }}
+      loading={
+        <>
+          <Skeleton className="h-28" />
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Skeleton className="h-72 lg:col-span-2" />
+            <Skeleton className="h-72" />
+          </div>
+        </>
+      }
+    >
+      {(order) => (
+        <>
+          <HeaderCard order={order} />
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            <div className="flex flex-col gap-6 lg:col-span-2">
+              <BodyCard order={order} />
+              <HistoryCard order={order} />
+            </div>
+            <div className="flex flex-col gap-6">
+              <CustomerCard order={order} />
+              <CaptainCard order={order} />
+              <MoneyCard order={order} />
+              <PrintsCard order={order} />
+            </div>
+          </div>
+        </>
+      )}
+    </DetailState>
   );
 }
 

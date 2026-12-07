@@ -3,8 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
 import { NumberInput } from '@/components/ui/NumberInput';
@@ -34,21 +33,13 @@ export function EditOrderDialog({ order, open, onOpenChange }: Props) {
   };
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={close}
       title={`تعديل الطلب #${order.number}`}
       size="lg"
-      footer={
-        <>
-          <Button variant="outline" onClick={() => close(false)} disabled={update.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form={formId} loading={update.isPending}>
-            حفظ
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={update.isPending}
     >
       <div className="flex flex-col gap-4">
         {stale ? (
@@ -69,7 +60,7 @@ export function EditOrderDialog({ order, open, onOpenChange }: Props) {
           onDone={() => close(false)}
         />
       </div>
-    </Dialog>
+    </FormDialog>
   );
 }
 

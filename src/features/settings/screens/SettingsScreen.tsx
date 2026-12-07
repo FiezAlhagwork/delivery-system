@@ -2,8 +2,8 @@
 
 import { Settings as SettingsIcon } from 'lucide-react';
 import { PageShell } from '@/components/layout/PageShell';
-import { Button } from '@/components/ui/Button';
 import { Card, EmptyState, Skeleton } from '@/components/ui/Card';
+import { RetryButton } from '@/components/ui/QueryState';
 import { AreasCard } from '../components/AreasCard';
 import { CancelReasonsCard } from '../components/CancelReasonsCard';
 import { LogoCard } from '../components/LogoCard';
@@ -25,11 +25,7 @@ export function SettingsScreen() {
           <EmptyState
             icon={<SettingsIcon />}
             title="تعذّر تحميل الإعدادات"
-            action={
-              <Button variant="outline" onClick={() => void settings.refetch()}>
-                إعادة المحاولة
-              </Button>
-            }
+            action={<RetryButton onRetry={settings.refetch} />}
           />
         </Card>
       ) : (

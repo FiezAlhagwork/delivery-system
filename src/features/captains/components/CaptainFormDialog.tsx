@@ -4,8 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Phone } from 'lucide-react';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
 import { toast } from '@/components/ui/Toast';
@@ -26,21 +25,14 @@ export function CaptainFormDialog({ open, onOpenChange, captain }: Props) {
   const save = useSaveCaptain();
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={captain ? 'تعديل الكابتن' : 'إضافة كابتن'}
       description={captain ? undefined : 'يُضاف حاضراً ومتاحاً مباشرة.'}
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={save.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form={formId} loading={save.isPending}>
-            {captain ? 'حفظ' : 'إضافة'}
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={save.isPending}
+      submitLabel={captain ? 'حفظ' : 'إضافة'}
     >
       <CaptainForm
         formId={formId}
@@ -58,7 +50,7 @@ export function CaptainFormDialog({ open, onOpenChange, captain }: Props) {
           )
         }
       />
-    </Dialog>
+    </FormDialog>
   );
 }
 

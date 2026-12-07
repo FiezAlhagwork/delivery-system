@@ -1,11 +1,12 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, MapPin, Phone, Plus, Search, UserPlus, UserRound } from 'lucide-react';
+import { MapPin, Phone, Plus, Search, UserPlus, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { BackLink } from '@/components/layout/BackLink';
 import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader, Skeleton } from '@/components/ui/Card';
@@ -13,6 +14,7 @@ import { ConfirmDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
 import { NumberInput } from '@/components/ui/NumberInput';
+import { RetryButton } from '@/components/ui/QueryState';
 import { toast } from '@/components/ui/Toast';
 import { AddressFormDialog } from '@/features/customers/components/AddressFormDialog';
 import { useCreateCustomerWithAddress, useCustomerLookup } from '@/features/customers/hooks';
@@ -45,19 +47,16 @@ export function NewOrderScreen() {
 
   return (
     <PageShell>
-      <Button variant="ghost" size="sm" className="self-start" nativeButton={false} render={<Link href="/orders" />}>
-        <ArrowRight className="size-4 ltr:rotate-180" aria-hidden />
-        كل الطلبات
-      </Button>
+      <BackLink href="/orders" label="كل الطلبات" />
+
       {settings.isPending ? (
         <Skeleton className="h-96" />
       ) : settings.isError ? (
         <Card>
           <CardBody className="flex items-center justify-between gap-3">
             <span className="text-sm text-muted">تعذّر تحميل الأجرة الافتراضية.</span>
-            <Button variant="outline" onClick={() => void settings.refetch()}>
-              إعادة المحاولة
-            </Button>
+            <RetryButton onRetry={settings.refetch} />
+
           </CardBody>
         </Card>
       ) : (

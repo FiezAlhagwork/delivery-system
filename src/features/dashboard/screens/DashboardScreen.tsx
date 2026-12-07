@@ -4,6 +4,7 @@ import { LayoutDashboard, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Card, EmptyState, Skeleton } from '@/components/ui/Card';
+import { RetryButton } from '@/components/ui/QueryState';
 import { PageShell } from '@/components/layout/PageShell';
 import { useAlertClock } from '@/features/orders/live-alerts';
 import { formatWorkDay } from '@/lib/format';
@@ -38,11 +39,7 @@ export function DashboardScreen() {
           <EmptyState
             icon={<LayoutDashboard />}
             title="تعذّر تحميل اللوحة"
-            action={
-              <Button variant="outline" onClick={() => void dashboard.refetch()}>
-                إعادة المحاولة
-              </Button>
-            }
+            action={<RetryButton onRetry={dashboard.refetch} />}
           />
         </Card>
       </PageShell>

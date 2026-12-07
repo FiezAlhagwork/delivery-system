@@ -3,8 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
 import { NumberInput } from '@/components/ui/NumberInput';
@@ -23,22 +22,15 @@ export function PaymentDialog({ account, open, onOpenChange }: Props) {
   const pay = useCreatePayment(account.captain.id);
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       size="sm"
       title={`دفعة من ${account.captain.name}`}
       description={`الرصيد الحالي ${formatMoney(account.balance)} ل.س. تُقفل طلباته المسلّمة حتى مع الدفعة الجزئية.`}
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pay.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form={formId} loading={pay.isPending}>
-            تسجيل الدفعة
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={pay.isPending}
+      submitLabel="تسجيل الدفعة"
     >
       {/* Mounted only while open: each opening is a new form with its own client_uuid. */}
       {open ? (
@@ -56,7 +48,7 @@ export function PaymentDialog({ account, open, onOpenChange }: Props) {
           }
         />
       ) : null}
-    </Dialog>
+    </FormDialog>
   );
 }
 

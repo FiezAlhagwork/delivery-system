@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/Dialog';
 import { toast } from '@/components/ui/Toast';
-import { toastActionError } from '@/lib/api/form-errors';
+import { actionCallbacks, toastActionError } from '@/lib/api/form-errors';
 import type { OrderDetail } from '@/lib/api/types';
 import { useDeliverOrder, useReopenOrder, useUnassignOrder } from '../hooks';
 import { AssignDialog } from './AssignDialog';
@@ -30,11 +30,7 @@ export function OrderActions({ order }: { order: OrderDetail }) {
 
   const onChange = (next: boolean) => !next && setOpen(null);
   const run = (mutation: typeof deliver, success: string) =>
-    mutation.mutate(undefined, {
-      onSuccess: () => toast(success, { type: 'success' }),
-      onError: toastActionError,
-      onSettled: () => setOpen(null),
-    });
+    mutation.mutate(undefined, actionCallbacks(success, () => setOpen(null)));
 
   const hasAny = a.assign || a.reassign || a.unassign || a.deliver || a.edit || a.edit_share || a.cancel || a.reopen;
   if (!hasAny) return null;

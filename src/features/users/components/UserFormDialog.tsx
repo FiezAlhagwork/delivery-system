@@ -4,8 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail } from 'lucide-react';
 import { useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -44,7 +43,7 @@ export function UserFormDialog({ open, onOpenChange, user }: Props) {
   };
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={user ? 'تعديل المستخدم' : 'إضافة مستخدم'}
@@ -53,16 +52,9 @@ export function UserFormDialog({ open, onOpenChange, user }: Props) {
           ? undefined
           : 'يُضاف كصلاحية فقط. بعدها ينشئ الموظف حسابه بنفسه بهذا الإيميل من صفحة إنشاء الحساب.'
       }
-      footer={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form={formId} loading={pending}>
-            {user ? 'حفظ' : 'إضافة'}
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={pending}
+      submitLabel={user ? 'حفظ' : 'إضافة'}
     >
       {user ? (
         <EditUserForm
@@ -86,7 +78,7 @@ export function UserFormDialog({ open, onOpenChange, user }: Props) {
           }
         />
       )}
-    </Dialog>
+    </FormDialog>
   );
 }
 

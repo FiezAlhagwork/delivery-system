@@ -17,6 +17,18 @@ export function toastActionError(error: unknown): ApiError {
 }
 
 /**
+ * `mutate` options for an action without a form: a success toast, the server message on failure,
+ * and `onSettled` (usually closing the confirm dialog) either way.
+ */
+export function actionCallbacks(success: string, onSettled?: () => void) {
+  return {
+    onSuccess: () => toast(success, { type: 'success' }),
+    onError: toastActionError,
+    onSettled,
+  };
+}
+
+/**
  * For forms: 422 messages go next to their fields; a business code listed in `fieldByCode` goes
  * under that field (e.g. MOBILE_TAKEN → mobile); anything else is a toast.
  */

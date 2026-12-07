@@ -3,8 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
+import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { NumberInput } from '@/components/ui/NumberInput';
 import { toast } from '@/components/ui/Toast';
@@ -35,22 +34,14 @@ export function OfficeShareDialog({ order, open, onOpenChange }: Props) {
   };
 
   return (
-    <Dialog
+    <FormDialog
       open={open}
       onOpenChange={close}
       title={`حصة المكتب، الطلب #${order.number}`}
       description={`الأجرة ${formatMoney(order.fee)}. الحصة من صفر حتى الأجرة.`}
       size="sm"
-      footer={
-        <>
-          <Button variant="outline" onClick={() => close(false)} disabled={update.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form={formId} loading={update.isPending}>
-            حفظ
-          </Button>
-        </>
-      }
+      formId={formId}
+      pending={update.isPending}
     >
       <form
         id={formId}
@@ -96,6 +87,6 @@ export function OfficeShareDialog({ order, open, onOpenChange }: Props) {
           />
         </Field>
       </form>
-    </Dialog>
+    </FormDialog>
   );
 }
