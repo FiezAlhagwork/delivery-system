@@ -1,9 +1,7 @@
 'use client';
 
+import { DashboardScreen } from '@/features/dashboard/screens/DashboardScreen';
+
 export default function DashboardPage() {
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold">لوحة التحكم</h1>
-    </main>
-  );
+  return <DashboardScreen />;
 }

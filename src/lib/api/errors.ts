@@ -13,18 +13,22 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string | null;
   readonly fields: Record<string, string[]>;
+  /** Extra data for the UI per code, e.g. `customer_id` on MOBILE_TAKEN. */
+  readonly context: Record<string, unknown>;
 
   constructor(params: {
     status: number;
     code: string | null;
     message: string;
     fields?: Record<string, string[]>;
+    context?: Record<string, unknown>;
   }) {
     super(params.message);
     this.name = 'ApiError';
     this.status = params.status;
     this.code = params.code;
     this.fields = params.fields ?? {};
+    this.context = params.context ?? {};
   }
 
   get isNetwork() {
@@ -36,6 +40,7 @@ type ErrorBody = {
   message?: unknown;
   code?: unknown;
   errors?: unknown;
+  context?: unknown;
 };
 
 const asString = (v: unknown) => (typeof v === 'string' && v.length > 0 ? v : null);
@@ -69,6 +74,8 @@ export function toApiError(error: unknown): ApiError {
       code: asString(body.code),
       message,
       fields: asFields(body.errors),
+      context:
+        body.context && typeof body.context === 'object' ? (body.context as Record<string, unknown>) : {},
     });
   }
 

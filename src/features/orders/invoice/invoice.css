@@ -1,0 +1,203 @@
+/*
+ * The 80mm thermal invoice. Its own stylesheet on purpose: black on white, no app theme tokens,
+ * so it looks the same whatever the app design becomes.
+ * It is printed from its own hidden iframe (InvoicePrintFrame), which sets the page height from the
+ * measured invoice, so the PDF is one 80mm page exactly as long as the receipt.
+ * 80mm paper prints on about 72mm, so the content is 72mm wide and centered.
+ */
+.invoice {
+  box-sizing: border-box;
+  width: 72mm;
+  margin: 0 auto;
+  padding: 4mm 0 8mm;
+  color: #000;
+  background: #fff;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  direction: rtl;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.invoice * {
+  box-sizing: border-box;
+  color: #000;
+}
+
+.invoice-nowrap {
+  white-space: nowrap;
+}
+
+.invoice-ltr {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Header */
+.invoice-head {
+  text-align: center;
+  padding-bottom: 3mm;
+  border-bottom: 2px solid #000;
+}
+
+.invoice-logo {
+  display: block;
+  max-width: 44mm;
+  max-height: 16mm;
+  margin: 0 auto 1.5mm;
+  object-fit: contain;
+}
+
+.invoice-office {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.invoice-phone {
+  font-size: 12px;
+}
+
+.invoice-duplicate {
+  margin-top: 3mm;
+  padding: 1mm 0;
+  border: 2px dashed #000;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Order number: black band, white digits */
+.invoice-number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 3mm;
+  padding: 1.5mm 3mm;
+  background: #000;
+  border-radius: 1.5mm;
+}
+
+.invoice .invoice-number * {
+  color: #fff;
+}
+
+.invoice-number-label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.invoice-number-value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Date and time */
+.invoice-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  padding: 2mm 0;
+  border-bottom: 1px dashed #000;
+}
+
+.invoice-meta > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.invoice-meta > div:last-child {
+  text-align: left;
+}
+
+.invoice-meta-label {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Customer, mobile, captain */
+.invoice-table {
+  width: 100%;
+  margin: 1.5mm 0;
+  border-collapse: collapse;
+}
+
+.invoice-table th,
+.invoice-table td {
+  padding: 0.8mm 0;
+  vertical-align: top;
+}
+
+.invoice-table th {
+  width: 18mm;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.invoice-table td {
+  word-break: break-word;
+}
+
+/* Address, order body, notes */
+.invoice-section {
+  padding: 1.5mm 0;
+  border-top: 1px dashed #000;
+}
+
+.invoice-section-title {
+  margin: 0 0 0.5mm;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.invoice-text {
+  margin: 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Fee box */
+.invoice-fee {
+  margin-top: 2mm;
+  padding: 2mm 3mm;
+  border: 2px solid #000;
+  border-radius: 1.5mm;
+}
+
+.invoice-fee-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2mm;
+  font-weight: 700;
+}
+
+.invoice-fee-amount {
+  font-size: 19px;
+}
+
+.invoice-fee-old {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Footer */
+.invoice-foot {
+  margin-top: 4mm;
+  text-align: center;
+  font-size: 12px;
+}
+
+.invoice-foot .invoice-ltr {
+  text-align: center;
+}
+
+.invoice-thanks {
+  font-size: 14px;
+  font-weight: 700;
+}

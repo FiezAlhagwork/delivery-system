@@ -35,14 +35,14 @@ function ToastList() {
       key={t.id}
       toast={t}
       className={cn(
-        'flex w-80 items-start gap-3 rounded-md border-s-4 bg-surface p-3 shadow-lg',
+        'flex w-80 items-start gap-3 rounded-md border-s-4 bg-surface p-3 shadow-pop',
         typeClass[t.type ?? 'info'],
       )}
     >
       <BaseToast.Content className="flex flex-1 flex-col gap-2">
         <BaseToast.Description className="text-sm text-foreground" />
         {t.actionProps ? (
-          <BaseToast.Action className="self-start text-sm font-medium text-primary" />
+          <BaseToast.Action className="self-start text-sm font-semibold text-foreground underline underline-offset-4" />
         ) : null}
       </BaseToast.Content>
       <BaseToast.Close aria-label="إغلاق" className="text-muted hover:text-foreground">
