@@ -1,6 +1,7 @@
 import { MapPinned } from 'lucide-react';
 import { Card, CardBody, CardHeader, EmptyState } from '@/components/ui/Card';
-import { DonutChart, sliceDotClass } from '@/components/ui/charts/DonutChart';
+import { sliceDotClass } from '@/components/ui/charts/colors';
+import { DonutChart } from '@/components/ui/charts/lazy';
 import type { Stats } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { formatMoney, formatPercent } from '@/lib/format';

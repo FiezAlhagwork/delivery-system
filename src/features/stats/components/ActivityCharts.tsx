@@ -1,4 +1,4 @@
-import { BarChart } from '@/components/ui/charts/BarChart';
+import { BarChart } from '@/components/ui/charts/lazy';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import type { Stats } from '@/lib/api/types';
 import { formatHour, formatShortWorkDay, formatWorkDay } from '@/lib/format';

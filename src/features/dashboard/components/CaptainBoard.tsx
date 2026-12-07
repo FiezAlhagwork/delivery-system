@@ -3,16 +3,15 @@ import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { liveCaptainOrder, useAlertClock } from '@/features/orders/live-alerts';
+import { type AlertClock, liveCaptainOrder } from '@/features/orders/live-alerts';
 import type { CaptainWithStatus, Dashboard } from '@/lib/api/types';
 import { formatMinutes } from '@/lib/format';
 import { minutesSince } from '@/lib/server-time';
 
-type Clock = ReturnType<typeof useAlertClock>;
+type Clock = AlertClock;
 
 /** Available (queue order), busy / full (with their open orders) and absent captains. */
-export function CaptainBoard({ captains }: { captains: Dashboard['captains'] }) {
-  const clock = useAlertClock();
+export function CaptainBoard({ captains, clock }: { captains: Dashboard['captains']; clock: Clock }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">

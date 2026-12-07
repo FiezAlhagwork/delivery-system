@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from '@/components/ui/Toast';
 import type { Invoice as InvoiceData } from '@/lib/api/types';
@@ -52,15 +52,19 @@ export function InvoicePrintFrame({
     };
   }, [title]);
 
-  // Once the invoice is rendered inside the frame: print it.
+  // Reads the latest mode / title / onDone without making them effect dependencies.
+  const output = useEffectEvent((frame: HTMLIFrameElement) => {
+    void (mode === 'pdf' ? saveFramePdf(frame, title) : printFrame(frame))
+      .catch(() => toast('تعذّر تجهيز الفاتورة، حاول مجدداً'))
+      .finally(onDone);
+  });
+
+  // Once the invoice is rendered inside the frame: print it, once.
   useEffect(() => {
     const frame = frameRef.current;
     if (!body || !frame || printed.current) return;
     printed.current = true;
-    void (mode === 'pdf' ? saveFramePdf(frame, title) : printFrame(frame))
-      .catch(() => toast('تعذّر تجهيز الفاتورة، حاول مجدداً'))
-      .finally(onDone);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- print once, when the frame body is ready
+    output(frame);
   }, [body]);
 
   return (

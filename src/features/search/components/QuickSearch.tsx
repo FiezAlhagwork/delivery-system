@@ -30,9 +30,14 @@ export function QuickSearch({ className }: { className?: string }) {
     ...customers.map((customer) => `/customers/${customer.id}`),
   ];
 
-  const go = (href: string) => {
+  const close = () => {
     setOpen(false);
     setText('');
+  };
+
+  /** Enter on a single result. Clicks go through the result's Link itself. */
+  const go = (href: string) => {
+    close();
     router.push(href);
   };
 
@@ -91,7 +96,7 @@ export function QuickSearch({ className }: { className?: string }) {
                     <Link
                       key={customer.id}
                       href={`/customers/${customer.id}`}
-                      onClick={() => go(`/customers/${customer.id}`)}
+                      onClick={close}
                       className="flex items-center gap-3 px-4 py-2 hover:bg-surface-muted focus:bg-surface-muted focus:outline-none"
                     >
                       <UserRound className="size-4 text-muted" aria-hidden />
@@ -107,7 +112,7 @@ export function QuickSearch({ className }: { className?: string }) {
                     <Link
                       key={order.id}
                       href={`/orders/${order.id}`}
-                      onClick={() => go(`/orders/${order.id}`)}
+                      onClick={close}
                       className="flex items-center gap-3 px-4 py-2 hover:bg-surface-muted focus:bg-surface-muted focus:outline-none"
                     >
                       <ClipboardList className="size-4 text-muted" aria-hidden />

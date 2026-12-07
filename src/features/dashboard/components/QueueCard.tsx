@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card, CardHeader, EmptyState } from '@/components/ui/Card';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
 import { OrderStatus } from '@/features/orders/components/OrderStatus';
-import { liveAlerts, useAlertClock } from '@/features/orders/live-alerts';
+import { type AlertClock, liveAlerts } from '@/features/orders/live-alerts';
 import type { OrderListItem } from '@/lib/api/types';
 import { formatMoney, formatTime } from '@/lib/format';
 
@@ -12,8 +12,8 @@ import { formatMoney, formatTime } from '@/lib/format';
  * Orders waiting for a captain, oldest first (server order). List items carry no `actions`, so a
  * row opens the order, where the assign button comes from the server's `actions`.
  */
-export function QueueCard({ queue }: { queue: OrderListItem[] }) {
-  const { now, limits } = useAlertClock();
+export function QueueCard({ queue, clock }: { queue: OrderListItem[]; clock: AlertClock }) {
+  const { now, limits } = clock;
 
   return (
     <Card>

@@ -39,6 +39,10 @@
   --color-sidebar-foreground: #fafafa;
   --color-sidebar-muted: #9a9a9a;
   --color-sidebar-border: #232323;
+  --color-sidebar-scrollbar: #3a3a3a;
+
+  /* Scrollbars (thin, no arrows) */
+  --color-scrollbar: #d4d4d2;
 
   /* Intent */
   --color-danger: #dc2626;
@@ -136,10 +140,30 @@
     -webkit-text-fill-color: var(--color-foreground);
   }
 
+  /* One thin scrollbar look for every scroll area: page, dialogs, dropdowns. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+}
+
+/* Sidebar nav: scrollbar hidden until the pointer is over it. */
+@utility scrollbar-sidebar {
+  scrollbar-color: transparent transparent;
+
+  &:hover {
+    scrollbar-color: var(--color-sidebar-scrollbar) transparent;
+  }
+}
+
+/* Reserve the scrollbar's space so content never shifts when it appears. */
+@utility scrollbar-stable {
+  scrollbar-gutter: stable;
 }
 
 /* Number fields use NumberInput's − / + buttons; hide the browser's tiny arrows everywhere. */

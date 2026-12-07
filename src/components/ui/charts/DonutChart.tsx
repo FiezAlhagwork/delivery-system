@@ -2,19 +2,11 @@
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { cn } from '@/lib/cn';
+import { sliceColor } from './colors';
 
 export type DonutSlice = { label: string; value: number };
 
-const SERIES = 6;
 const numberFormat = new Intl.NumberFormat('en-US');
-// Full class names, so Tailwind sees them.
-const DOT_CLASSES = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4', 'bg-chart-5', 'bg-chart-6'];
-
-/** Slice `index` uses chart-1..6, repeating. */
-const sliceColor = (index: number) => `var(--color-chart-${(index % SERIES) + 1})`;
-
-/** Background class matching slice `index`, for a legend next to the chart. */
-export const sliceDotClass = (index: number) => DOT_CLASSES[index % SERIES];
 
 /** Donut on Recharts (imported only in components/ui/charts). Slice colors are the chart tokens in order. */
 export function DonutChart({ data, title, className }: { data: DonutSlice[]; title: string; className?: string }) {

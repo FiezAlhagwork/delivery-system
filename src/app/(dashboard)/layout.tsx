@@ -40,9 +40,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     // Real-time connects only after /me succeeds, and disconnects when this unmounts.
     <RealtimeProvider userId={me.data.id}>
-      <div className="flex min-h-full">
+      {/* The content column scrolls, not the window: in RTL its scrollbar sits on the far left, away from the sidebar. */}
+      <div className="flex h-screen overflow-hidden">
         <Sidebar me={me.data} mobileOpen={menuOpen} onMobileOpenChange={setMenuOpen} />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="scrollbar-stable flex h-screen min-w-0 flex-1 flex-col overflow-y-auto">
           <Header onOpenMenu={() => setMenuOpen(true)} />
           <main className="flex-1">{allowed ? children : <ForbiddenScreen />}</main>
         </div>

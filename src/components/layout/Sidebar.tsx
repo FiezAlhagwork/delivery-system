@@ -28,7 +28,7 @@ export function Sidebar({ me, mobileOpen, onMobileOpenChange }: SidebarProps) {
     <>
       <aside
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 transition-[width] duration-200 lg:flex',
+          'hidden h-screen shrink-0 transition-[width] duration-200 lg:flex',
           collapsed ? 'w-18' : 'w-68',
         )}
       >
@@ -87,7 +87,7 @@ function SidebarContent({
         {collapsed ? null : toggle}
       </div>
 
-      <nav aria-label="القائمة الرئيسية" className="flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4">
+      <nav aria-label="القائمة الرئيسية" className="scrollbar-sidebar flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4">
         {collapsed ? <div className="mb-2 flex justify-center">{toggle}</div> : null}
         {groups.map((group, index) => (
           <div key={group.id} className={cn(index > 0 && 'mt-5')}>

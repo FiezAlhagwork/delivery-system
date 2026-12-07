@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Card, EmptyState, Skeleton } from '@/components/ui/Card';
 import { PageShell } from '@/components/layout/PageShell';
+import { useAlertClock } from '@/features/orders/live-alerts';
 import { formatWorkDay } from '@/lib/format';
 import { CaptainBoard } from '../components/CaptainBoard';
 import { QueueCard } from '../components/QueueCard';
@@ -14,6 +15,8 @@ import { useDashboard } from '../hooks';
 /** The operations board: today's counters, the waiting queue and the captain board. */
 export function DashboardScreen() {
   const dashboard = useDashboard();
+  // One live clock for the queue and the captain board.
+  const clock = useAlertClock();
 
   if (dashboard.isPending) {
     return (
@@ -59,8 +62,8 @@ export function DashboardScreen() {
       }
     >
       <TodayCounters dashboard={data} />
-      <QueueCard queue={data.queue} />
-      <CaptainBoard captains={data.captains} />
+      <QueueCard queue={data.queue} clock={clock} />
+      <CaptainBoard captains={data.captains} clock={clock} />
     </PageShell>
   );
 }

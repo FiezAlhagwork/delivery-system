@@ -1,9 +1,10 @@
 'use client';
 
 import { Search, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useDebouncedValue } from '@/lib/use-debounced-value';
+import { useEffect, useRef, useState } from 'react';
 import { Input } from './Input';
+
+const DELAY_MS = 300;
 
 type SearchInputProps = {
   /** The applied value (usually from the URL). */
@@ -14,23 +15,38 @@ type SearchInputProps = {
   className?: string;
 };
 
-/** Search box that reports its value after a short pause, with a clear button. */
+/**
+ * Search box that reports its value after a short pause, with a clear button.
+ * The pause is timed in the change handler (no effect), so only what the user typed triggers a search.
+ */
 export function SearchInput({ value, onSearch, placeholder = 'بحث', className }: SearchInputProps) {
   const [text, setText] = useState(value);
-  const debounced = useDebouncedValue(text.trim());
+  const timer = useRef<number | undefined>(undefined);
 
-  useEffect(() => {
-    if (debounced !== value) onSearch(debounced);
-    // Only react to what the user typed, not to the applied value changing underneath.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  // A pending search must not fire after the field is gone.
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const change = (next: string) => {
+    setText(next);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      const trimmed = next.trim();
+      if (trimmed !== value) onSearch(trimmed);
+    }, DELAY_MS);
+  };
+
+  const clear = () => {
+    window.clearTimeout(timer.current);
+    setText('');
+    if (value !== '') onSearch('');
+  };
 
   return (
     <Input
       type="text"
       inputMode="search"
       value={text}
-      onChange={(e) => setText(e.target.value)}
+      onChange={(e) => change(e.target.value)}
       placeholder={placeholder}
       startIcon={<Search />}
       className={className}
@@ -39,7 +55,7 @@ export function SearchInput({ value, onSearch, placeholder = 'بحث', className
           <button
             type="button"
             aria-label="مسح البحث"
-            onClick={() => setText('')}
+            onClick={clear}
             className="flex h-full items-center px-3 text-muted hover:text-foreground"
           >
             <X className="size-4" />

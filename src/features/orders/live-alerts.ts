@@ -41,7 +41,12 @@ export function liveCaptainOrder(
   return { minutes, isLate: minutes >= limits.late };
 }
 
-/** Server-clock "now" (ticks every 30 s) and the alert thresholds from the settings. */
+export type AlertClock = ReturnType<typeof useAlertClock>;
+
+/**
+ * Server-clock "now" (ticks every 30 s) and the alert thresholds from the settings.
+ * Call once per screen and pass it down, so one timer drives every live minute on it.
+ */
 export function useAlertClock() {
   const now = useServerNow();
   const settings = usePublicSettings();
