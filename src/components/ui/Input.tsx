@@ -1,5 +1,6 @@
 'use client';
 
+import { Field as BaseField } from '@base-ui/react/field';
 import { Input as BaseInput } from '@base-ui/react/input';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
@@ -58,10 +59,11 @@ export function Input({ startIcon, endSlot, className, inputClassName, ...props 
   );
 }
 
+/** Multi-line text field. Rendered as the Field's control, so the Field label names it. */
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return (
     <div className={cn(frame, className)}>
-      <textarea className={cn(control, 'min-h-24 resize-y px-3 py-2.5')} {...props} />
+      <BaseField.Control render={<textarea {...props} />} className={cn(control, 'min-h-24 resize-y px-3 py-2.5')} />
     </div>
   );
 }

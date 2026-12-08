@@ -33,6 +33,30 @@ All variables are in [.env.example](.env.example).
 - `CLERK_SECRET_KEY` is server-only (used by the sign-in proxy). Never give it the `NEXT_PUBLIC_`
   prefix.
 
+## Tests
+
+| Command | What it runs |
+|---|---|
+| `npm test` | logic and component tests (Vitest + Testing Library). Fast, no backend needed |
+| `npm run test:watch` | the same, re-running on save |
+| `npm run test:e2e` | browser flows (Playwright) against the real local backend |
+
+- Unit and component tests sit next to the file they test (`format.test.ts` next to `format.ts`).
+  Shared helpers are in `src/test/`.
+- E2E tests are in `e2e/`. They cover:
+  - sign-in;
+  - staff permissions;
+  - the full order flow: add a captain, new customer, queue, assign, invoice PDF, delivered,
+    phone search.
+- Before running E2E:
+  - The backend API and Reverb must be running locally on a **dev** database. The tests add captains,
+    customers and orders.
+  - `.env` needs `E2E_ADMIN_EMAIL` and `E2E_STAFF_EMAIL`: users that exist in the Clerk **dev**
+    instance and in the backend users list. Sign-in uses Clerk's testing helpers, so no password or
+    OTP is needed.
+  - Run `npx playwright install chromium` once.
+- A failed E2E run leaves a report: `npx playwright show-report`.
+
 ## API contract
 
 The backend's `docs/openapi.yaml` is the source of truth. When it changes:
