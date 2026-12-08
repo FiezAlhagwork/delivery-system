@@ -1,5 +1,6 @@
 'use client';
 
+import { Input as BaseInput } from '@base-ui/react/input';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -60,7 +61,8 @@ export function NumberInput({
       >
         <Plus />
       </button>
-      <input
+      {/* Base UI's input is the Field's control, so the Field label names it. */}
+      <BaseInput
         name={name}
         type="text"
         inputMode="numeric"
