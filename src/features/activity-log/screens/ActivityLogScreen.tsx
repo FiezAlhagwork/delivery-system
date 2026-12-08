@@ -6,30 +6,25 @@ import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
+import { FilterSelect } from '@/components/ui/FilterSelect';
 import { ListPagination } from '@/components/ui/Pagination';
 import { QueryState } from '@/components/ui/QueryState';
 import { SearchInput } from '@/components/ui/SearchInput';
-import { Select } from '@/components/ui/Select';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
 import { WorkDayRangeFields } from '@/components/ui/WorkDayRangeFields';
 import { useUsers } from '@/features/users/hooks';
 import type { ActivityEvent, ActivityLog, EntityType } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/format';
+import { optionsFromLabels } from '@/lib/options';
 import { useUrlParams } from '@/lib/use-url-params';
 import { ChangesView } from '../components/ChangesView';
 import { useActivityLogs } from '../hooks';
 import type { ActivityLogParams } from '../keys';
 import { describeLog, ENTITY_LABELS, EVENT_LABELS } from '../labels';
 
-const ALL = 'all';
-const optionsOf = <K extends string>(labels: Record<K, string>) => [
-  { value: ALL, label: 'الكل' },
-  ...(Object.keys(labels) as K[]).map((value) => ({ value: value as string, label: labels[value] })),
-];
-const ENTITY_OPTIONS = optionsOf(ENTITY_LABELS);
-const EVENT_OPTIONS = optionsOf(EVENT_LABELS);
-
+const ENTITY_OPTIONS = optionsFromLabels(ENTITY_LABELS);
+const EVENT_OPTIONS = optionsFromLabels(EVENT_LABELS);
 
 export function ActivityLogScreen() {
   const url = useUrlParams();
@@ -47,12 +42,7 @@ export function ActivityLogScreen() {
   const logs = useActivityLogs(params);
 
   const filter = url.setFilter;
-  const fromSelect = (value: string | null) => (value === ALL ? null : value);
-
-  const userOptions = [
-    { value: ALL, label: 'الكل' },
-    ...(users.data ?? []).map((user) => ({ value: String(user.id), label: user.name ?? user.email })),
-  ];
+  const userOptions = (users.data ?? []).map((user) => ({ value: String(user.id), label: user.name ?? user.email }));
 
   return (
     <PageShell description="كل عملية في النظام مسجّلة هنا للقراءة فقط.">
@@ -64,29 +54,25 @@ export function ActivityLogScreen() {
             placeholder="مثال: 1024"
           />
         </Field>
-        <Field label="المستخدم">
-          <Select
-            options={userOptions}
-            value={url.get('user') || ALL}
-            onChange={(value) => filter({ user: fromSelect(value) })}
-          />
-        </Field>
-        <Field label="النوع">
-          <Select
-            options={ENTITY_OPTIONS}
-            value={url.get('entity') || ALL}
-            onChange={(value) => filter({ entity: fromSelect(value) })}
-          />
-        </Field>
-        <Field label="الحدث">
-          <Select
-            options={EVENT_OPTIONS}
-            value={url.get('event') || ALL}
-            onChange={(value) => filter({ event: fromSelect(value) })}
-          />
-        </Field>
+        <FilterSelect
+          label="المستخدم"
+          options={userOptions}
+          value={url.get('user')}
+          onChange={(user) => filter({ user })}
+        />
+        <FilterSelect
+          label="النوع"
+          options={ENTITY_OPTIONS}
+          value={url.get('entity')}
+          onChange={(entity) => filter({ entity })}
+        />
+        <FilterSelect
+          label="الحدث"
+          options={EVENT_OPTIONS}
+          value={url.get('event')}
+          onChange={(event) => filter({ event })}
+        />
         <WorkDayRangeFields from={url.get('from')} to={url.get('to')} onChange={filter} />
-
       </Card>
 
       <Card>

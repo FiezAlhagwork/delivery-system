@@ -2,10 +2,10 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
-import { NumberInput } from '@/components/ui/NumberInput';
+import { FormNumberInput } from '@/components/ui/FormNumberInput';
 import { toast } from '@/components/ui/Toast';
 import { handleFormError } from '@/lib/api/form-errors';
 import type { OrderDetail } from '@/lib/api/types';
@@ -70,21 +70,7 @@ export function OfficeShareDialog({ order, open, onOpenChange }: Props) {
           error={form.formState.errors.office_share?.message}
           description={Number.isFinite(share) ? formatMoney(share) : undefined}
         >
-<Controller
-            control={form.control}
-            name="office_share"
-            render={({ field }) => (
-              <NumberInput
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-                step={10}
-                min={0}
-                autoFocus
-              />
-            )}
-          />
+          <FormNumberInput control={form.control} name="office_share" step={10} min={0} autoFocus />
         </Field>
       </form>
     </FormDialog>

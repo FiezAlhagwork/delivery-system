@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
-import { NumberInput } from '@/components/ui/NumberInput';
+import { FormNumberInput } from '@/components/ui/FormNumberInput';
 import { Switch } from '@/components/ui/Switch';
 import { TimePicker } from '@/components/ui/TimePicker';
 import { toast } from '@/components/ui/Toast';
@@ -76,40 +76,14 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           error={errors.default_fee?.message}
           description={Number.isFinite(fee) ? `${formatMoney(fee)} · بالقديمة ${formatOldCurrency(fee)}` : undefined}
         >
-<Controller
-            control={form.control}
-            name="default_fee"
-            render={({ field }) => (
-              <NumberInput
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-                step={10}
-                min={0}
-              />
-            )}
-          />
+          <FormNumberInput control={form.control} name="default_fee" step={10} min={0} />
         </Field>
         <Field
           label="حصة المكتب الافتراضية (ل.س جديدة)"
           error={errors.default_office_share?.message}
           description={Number.isFinite(share) ? formatMoney(share) : undefined}
         >
-<Controller
-            control={form.control}
-            name="default_office_share"
-            render={({ field }) => (
-              <NumberInput
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-                step={10}
-                min={0}
-              />
-            )}
-          />
+          <FormNumberInput control={form.control} name="default_office_share" step={10} min={0} />
         </Field>
       </Section>
 
@@ -119,21 +93,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           error={errors.max_open_orders_per_captain?.message}
           description="من 1 إلى 5. التخفيض لا يمسّ الطلبات المسندة سابقاً."
         >
-<Controller
-            control={form.control}
-            name="max_open_orders_per_captain"
-            render={({ field }) => (
-              <NumberInput
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-                step={1}
-                min={1}
-                max={5}
-              />
-            )}
-          />
+          <FormNumberInput control={form.control} name="max_open_orders_per_captain" step={1} min={1} max={5} />
         </Field>
         <Field label="بداية يوم العمل" error={errors.work_day_start?.message}>
           <Controller
@@ -148,36 +108,10 @@ export function SettingsForm({ settings }: { settings: Settings }) {
 
       <Section title="التنبيهات">
         <Field label="«بالانتظار» بعد (دقيقة)" error={errors.waiting_alert_minutes?.message}>
-<Controller
-            control={form.control}
-            name="waiting_alert_minutes"
-            render={({ field }) => (
-              <NumberInput
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-                step={1}
-                min={1}
-              />
-            )}
-          />
+          <FormNumberInput control={form.control} name="waiting_alert_minutes" step={1} min={1} />
         </Field>
         <Field label="«متأخر» بعد (دقيقة)" error={errors.late_alert_minutes?.message}>
-<Controller
-            control={form.control}
-            name="late_alert_minutes"
-            render={({ field }) => (
-              <NumberInput
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-                step={1}
-                min={1}
-              />
-            )}
-          />
+          <FormNumberInput control={form.control} name="late_alert_minutes" step={1} min={1} />
         </Field>
         <Controller
           control={form.control}

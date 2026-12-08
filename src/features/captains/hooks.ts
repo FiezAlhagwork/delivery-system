@@ -72,3 +72,9 @@ export function useSetCaptainActive() {
     onSettled: invalidate,
   });
 }
+
+/** Captains as select options (filters). */
+export function useCaptainOptions({ includeInactive }: { includeInactive: boolean }) {
+  const captains = useCaptains({ q: '', includeInactive });
+  return (captains.data ?? []).map((c) => ({ value: String(c.id), label: c.name }));
+}

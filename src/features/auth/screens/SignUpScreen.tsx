@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { PasswordInput } from '@/components/ui/PasswordInput';
-import { clerkErrorField, clerkErrorMessage } from '../clerk-errors';
+import { applyClerkError } from '../clerk-errors';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { FormError } from '../components/FormError';
 import { CaptchaSlot } from '../components/CaptchaSlot';
@@ -42,10 +42,7 @@ export function SignUpScreen() {
       setEmail(values.email);
       return;
     }
-    const field = clerkErrorField(error);
-    const message = clerkErrorMessage(error);
-    if (field === 'email' || field === 'password') form.setError(field, { message });
-    else setFormError(message);
+    applyClerkError(error, ['email', 'password'], (field, message) => form.setError(field, { message }), setFormError);
   });
 
   if (email) {

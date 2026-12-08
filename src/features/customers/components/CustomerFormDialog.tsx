@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ExternalLink, Phone } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
+import { PhoneInput } from '@/components/ui/PhoneInput';
 import { toast } from '@/components/ui/Toast';
 import { handleFormError } from '@/lib/api/form-errors';
 import type { Customer } from '@/lib/api/types';
@@ -100,7 +101,7 @@ function CustomerForm({
       </Field>
       <div className="flex flex-col gap-2">
         <Field label="رقم الموبايل" required error={errors.mobile?.message} description="مثال: 0944123456">
-          <Input {...form.register('mobile')} type="tel" dir="ltr" startIcon={<Phone />} autoComplete="off" />
+          <PhoneInput {...form.register('mobile')} />
         </Field>
         {takenBy !== null && takenBy !== customer?.id ? (
           <Link

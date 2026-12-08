@@ -3,6 +3,7 @@
 import { Clock, EyeOff, MapPin, MoreHorizontal, Pencil, Phone, Plus, Users } from 'lucide-react';
 import { useState } from 'react';
 import { DetailState } from '@/components/layout/DetailState';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader, EmptyState, Skeleton } from '@/components/ui/Card';
@@ -61,9 +62,7 @@ function ProfileCard({ customer }: { customer: CustomerDetail }) {
     <Card>
       <CardBody className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-4">
-          <span className="flex size-14 items-center justify-center rounded-xl bg-secondary text-xl font-bold text-primary">
-            {customer.name.charAt(0)}
-          </span>
+          <Avatar name={customer.name} />
           <div className="flex flex-col gap-1.5">
             <h2 className="text-xl font-bold text-foreground">{customer.name}</h2>
             <span className="flex items-center gap-1.5 text-sm text-muted" dir="ltr">

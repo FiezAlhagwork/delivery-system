@@ -27,7 +27,7 @@ export function Header({
   const enableSound = async () => setSoundEnabled(await unlockAlertSound());
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface/90 px-4 backdrop-blur lg:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface/90 px-4 backdrop-blur lg:px-6">
       <div className="flex items-center gap-2">
         <button
           type="button"

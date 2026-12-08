@@ -2,11 +2,11 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
-import { NumberInput } from '@/components/ui/NumberInput';
+import { FormNumberInput } from '@/components/ui/FormNumberInput';
 import { toast } from '@/components/ui/Toast';
 import { handleFormError } from '@/lib/api/form-errors';
 import type { CaptainAccountDetail } from '@/lib/api/types';
@@ -84,22 +84,7 @@ function PaymentForm({
         error={form.formState.errors.amount?.message}
         description={Number.isFinite(amount) ? formatMoney(amount) : undefined}
       >
-        <Controller
-          control={form.control}
-          name="amount"
-          render={({ field }) => (
-            <NumberInput
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              name={field.name}
-              step={10}
-              min={1}
-              autoFocus
-              aria-label="المبلغ"
-            />
-          )}
-        />
+        <FormNumberInput control={form.control} name="amount" step={10} min={1} autoFocus aria-label="المبلغ" />
       </Field>
       <Field label="ملاحظة" error={form.formState.errors.note?.message}>
         <Textarea {...form.register('note')} rows={2} placeholder="اختياري" />

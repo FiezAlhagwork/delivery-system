@@ -8,22 +8,23 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
+import { FilterSelect } from '@/components/ui/FilterSelect';
 import { ListPagination } from '@/components/ui/Pagination';
 import { QueryState } from '@/components/ui/QueryState';
 import { SearchInput } from '@/components/ui/SearchInput';
-import { Select } from '@/components/ui/Select';
 import { ORDER_STATUS_LABELS } from '@/components/ui/StatusBadge';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
 import { TabBar, type TabOption } from '@/components/ui/Tabs';
 import { WorkDayRangeFields } from '@/components/ui/WorkDayRangeFields';
-import { useCaptains } from '@/features/captains/hooks';
+import { useCaptainOptions } from '@/features/captains/hooks';
 import type { OrderStatus as Status } from '@/lib/api/types';
 import { Can } from '@/lib/auth/Can';
 import { formatDateTime, formatMoney } from '@/lib/format';
+import { optionsFromLabels } from '@/lib/options';
 import { useUrlParams } from '@/lib/use-url-params';
 import { OrderStatus } from '../components/OrderStatus';
 import { useOrders } from '../hooks';
-import type { OrderListParams, OrderModified } from '../keys';
+import type { OrderListParams } from '../keys';
 import { MODIFIED_LABELS } from '../labels';
 
 const ALL = 'all';
@@ -33,11 +34,12 @@ const STATUS_TABS: TabOption<Status | typeof ALL>[] = [
   { value: ALL, label: 'الكل' },
   ...STATUSES.map((s) => ({ value: s, label: ORDER_STATUS_LABELS[s] })),
 ];
+const MODIFIED_OPTIONS = optionsFromLabels(MODIFIED_LABELS);
 
 export function OrdersScreen() {
   const url = useUrlParams();
   const router = useRouter();
-  const captains = useCaptains({ q: '', includeInactive: false });
+  const captainOptions = useCaptainOptions({ includeInactive: false });
 
   const status = STATUSES.find((s) => s === url.get('status')) ?? null;
   const params: OrderListParams = {
@@ -52,15 +54,6 @@ export function OrdersScreen() {
   };
   const orders = useOrders(params);
   const filter = url.setFilter;
-
-  const captainOptions = [
-    { value: ALL, label: 'كل الكباتن' },
-    ...(captains.data ?? []).map((c) => ({ value: String(c.id), label: c.name })),
-  ];
-  const modifiedOptions = [
-    { value: ALL, label: 'الكل' },
-    ...(Object.keys(MODIFIED_LABELS) as OrderModified[]).map((m) => ({ value: m, label: MODIFIED_LABELS[m] })),
-  ];
 
   return (
     <PageShell>
@@ -87,21 +80,20 @@ export function OrdersScreen() {
             placeholder="مثال: 1024"
           />
         </Field>
-        <Field label="الكابتن">
-          <Select
-            options={captainOptions}
-            value={url.get('captain') || ALL}
-            onChange={(value) => filter({ captain: value === ALL ? null : value })}
-          />
-        </Field>
+        <FilterSelect
+          label="الكابتن"
+          allLabel="كل الكباتن"
+          options={captainOptions}
+          value={url.get('captain')}
+          onChange={(captain) => filter({ captain })}
+        />
         <WorkDayRangeFields from={url.get('from')} to={url.get('to')} onChange={filter} />
-        <Field label="التعديل">
-          <Select
-            options={modifiedOptions}
-            value={url.get('modified') || ALL}
-            onChange={(value) => filter({ modified: value === ALL ? null : value })}
-          />
-        </Field>
+        <FilterSelect
+          label="التعديل"
+          options={MODIFIED_OPTIONS}
+          value={url.get('modified')}
+          onChange={(modified) => filter({ modified })}
+        />
       </Card>
 
       <Card>

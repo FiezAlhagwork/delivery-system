@@ -42,18 +42,24 @@ export function StatsScreen() {
 
   return (
     <PageShell>
-      <Card className="flex flex-wrap items-end gap-4 p-4">
-        <TabBar
-          mode="toggle"
-          label="فترة جاهزة"
-          options={PRESETS.map((days) => ({
-            value: String(days),
-            label: days === 365 ? 'سنة' : `${days} يوم`,
-            disabled: days !== DEFAULT_DAYS && !today,
-          }))}
-          value={String(PRESETS.find(isActive) ?? '')}
-          onChange={(days) => url.set(presetRange(Number(days)))}
-        />
+      {/* Top-aligned with a label over each control, so an error under one date field moves nothing else. */}
+      <Card className="flex flex-wrap items-start gap-4 p-4">
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-semibold text-foreground" aria-hidden>
+            فترة جاهزة
+          </span>
+          <TabBar
+            mode="toggle"
+            label="فترة جاهزة"
+            options={PRESETS.map((days) => ({
+              value: String(days),
+              label: days === 365 ? 'سنة' : `${days} يوم`,
+              disabled: days !== DEFAULT_DAYS && !today,
+            }))}
+            value={String(PRESETS.find(isActive) ?? '')}
+            onChange={(days) => url.set(presetRange(Number(days)))}
+          />
+        </div>
         <WorkDayRangeFields
           from={url.get('from')}
           to={url.get('to')}

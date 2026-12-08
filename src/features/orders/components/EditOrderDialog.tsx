@@ -6,7 +6,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
-import { NumberInput } from '@/components/ui/NumberInput';
+import { FormNumberInput } from '@/components/ui/FormNumberInput';
 import { Select } from '@/components/ui/Select';
 import { toast } from '@/components/ui/Toast';
 import { useCustomer } from '@/features/customers/hooks';
@@ -153,20 +153,7 @@ function EditOrderForm({
           error={errors.fee?.message}
           description={Number.isFinite(fee) ? formatMoney(fee) : undefined}
         >
-<Controller
-            control={form.control}
-            name="fee"
-            render={({ field }) => (
-              <NumberInput
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                name={field.name}
-                step={10}
-                min={0}
-              />
-            )}
-          />
+          <FormNumberInput control={form.control} name="fee" step={10} min={0} />
         </Field>
       ) : null}
       <DeliveryMethodField value={method} onChange={setMethod} />

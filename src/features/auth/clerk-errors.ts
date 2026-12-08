@@ -22,7 +22,7 @@ const MESSAGES: Record<string, string> = {
   network_error: 'تعذّر الاتصال بالخادم',
 };
 
-export const CLERK_FALLBACK_MESSAGE = 'تعذّر إكمال العملية، حاول مرة أخرى';
+const CLERK_FALLBACK_MESSAGE = 'تعذّر إكمال العملية، حاول مرة أخرى';
 
 type WithCode = { code?: unknown; errors?: unknown };
 
@@ -50,4 +50,18 @@ export function clerkErrorField(error: unknown): 'email' | 'password' | 'code' |
   if (code.startsWith('form_password')) return 'password';
   if (code === 'form_code_incorrect' || code.startsWith('verification_')) return 'code';
   return null;
+}
+
+/** Shows a Clerk error under its field when the form has that field, else as the form-level error. */
+export function applyClerkError<F extends 'email' | 'password' | 'code'>(
+  error: unknown,
+  fields: readonly F[],
+  setFieldError: (field: F, message: string) => void,
+  setFormError: (message: string) => void,
+) {
+  const field = clerkErrorField(error);
+  const message = clerkErrorMessage(error);
+  const own = fields.find((f) => f === field);
+  if (own) setFieldError(own, message);
+  else setFormError(message);
 }

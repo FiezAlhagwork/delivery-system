@@ -7,7 +7,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { OtpInput } from '@/components/ui/OtpInput';
-import { clerkErrorField, clerkErrorMessage } from '../clerk-errors';
+import { applyClerkError, clerkErrorMessage } from '../clerk-errors';
 import { codeSchema, type CodeValues } from '../schemas';
 import { FormError } from './FormError';
 
@@ -30,8 +30,7 @@ export function CodeForm({ submitLabel, onSubmit, onResend, onBack }: CodeFormPr
     setFormError(null);
     const error = await onSubmit(code);
     if (!error) return;
-    if (clerkErrorField(error) === 'code') form.setError('code', { message: clerkErrorMessage(error) });
-    else setFormError(clerkErrorMessage(error));
+    applyClerkError(error, ['code'], (field, message) => form.setError(field, { message }), setFormError);
   });
 
   const resend = async () => {

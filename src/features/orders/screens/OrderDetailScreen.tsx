@@ -24,7 +24,7 @@ import { OrderActions } from '../components/OrderActions';
 import { InvoiceActions } from '../invoice/InvoiceActions';
 import { OrderStatus } from '../components/OrderStatus';
 import { useOrder } from '../hooks';
-import { DELIVERY_METHOD_LABELS, HISTORY_EVENT_LABELS } from '../labels';
+import { DELIVERY_METHOD_LABELS, HISTORY_EVENT_LABELS, PRINT_TYPE_LABELS } from '../labels';
 
 export function OrderDetailScreen({ id }: { id: number }) {
   return (
@@ -246,7 +246,7 @@ function PrintsCard({ order }: { order: OrderDetail }) {
         {order.prints.map((print) => (
           <li key={print.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
             <span className="flex items-center gap-2">
-              {print.type === 'pdf' ? 'PDF' : 'طباعة'}
+              {PRINT_TYPE_LABELS[print.type]}
               {print.is_duplicate ? <Badge>نسخة مكررة</Badge> : null}
             </span>
             <span className="text-xs text-muted">

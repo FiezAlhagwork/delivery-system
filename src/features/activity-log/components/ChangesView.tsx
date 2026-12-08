@@ -2,7 +2,7 @@ import { ORDER_STATUS_LABELS } from '@/components/ui/StatusBadge';
 import { ROLE_LABELS } from '@/config/navigation';
 import type { ActivityLog } from '@/lib/api/types';
 import { formatDateTime, formatMoney, formatWorkDay } from '@/lib/format';
-import { DELIVERY_METHOD_LABELS } from '@/features/orders/labels';
+import { DELIVERY_METHOD_LABELS, PRINT_TYPE_LABELS } from '@/features/orders/labels';
 
 /** Technical keys that tell the reader nothing. */
 const HIDDEN_KEYS = new Set(['id', 'created_at', 'updated_at', 'client_uuid', 'is_modified', 'clerk_id']);
@@ -16,8 +16,6 @@ const MONEY_KEYS = new Set([
   'default_fee',
   'default_office_share',
 ]);
-
-const PRINT_TYPE_LABELS: Record<string, string> = { print: 'طباعة', pdf: 'PDF' };
 
 /** Contract enums by field, shown with the same Arabic names as the rest of the app. */
 const ENUM_LABELS: Record<string, Record<string, string>> = {

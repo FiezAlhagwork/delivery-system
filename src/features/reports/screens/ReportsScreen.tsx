@@ -4,11 +4,10 @@ import { FileSpreadsheet } from 'lucide-react';
 import { PageShell } from '@/components/layout/PageShell';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Field } from '@/components/ui/Field';
-import { Select } from '@/components/ui/Select';
+import { FilterSelect } from '@/components/ui/FilterSelect';
 import { TabBar } from '@/components/ui/Tabs';
 import { WorkDayRangeFields } from '@/components/ui/WorkDayRangeFields';
-import { useCaptains } from '@/features/captains/hooks';
+import { useCaptainOptions } from '@/features/captains/hooks';
 import { toApiError } from '@/lib/api/errors';
 import { useUrlParams } from '@/lib/use-url-params';
 import { AbsencesReportTable } from '../components/AbsencesReportTable';
@@ -25,8 +24,6 @@ import {
 } from '../hooks';
 import { REPORT_TYPES, type ReportParams, type ReportType } from '../keys';
 
-const ALL = 'all';
-
 const TYPE_LABELS: Record<ReportType, string> = {
   orders: 'الطلبات',
   cancellations: 'الإلغاءات',
@@ -38,7 +35,7 @@ const TYPE_TABS = REPORT_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t] }))
 /** Screen 11: four server-computed reports by work-day period (and captain), each exportable to Excel. */
 export function ReportsScreen() {
   const url = useUrlParams();
-  const captains = useCaptains({ q: '', includeInactive: true });
+  const captainOptions = useCaptainOptions({ includeInactive: true });
   const exporter = useExportReport();
 
   const type = REPORT_TYPES.find((t) => t === url.get('type')) ?? 'orders';
@@ -56,11 +53,6 @@ export function ReportsScreen() {
 
   const active = { orders, cancellations, absences, payments }[type];
   const fields = active.isError ? toApiError(active.error).fields : {};
-
-  const captainOptions = [
-    { value: ALL, label: 'كل الكباتن' },
-    ...(captains.data ?? []).map((c) => ({ value: String(c.id), label: c.name })),
-  ];
 
   return (
     <PageShell
@@ -91,13 +83,14 @@ export function ReportsScreen() {
           errors={{ from: fields.from?.[0], to: fields.to?.[0] }}
         />
         {byCaptain ? (
-          <Field label="الكابتن" error={fields.captain_id?.[0]}>
-            <Select
-              options={captainOptions}
-              value={url.get('captain') || ALL}
-              onChange={(value) => url.set({ captain: value === ALL ? null : value })}
-            />
-          </Field>
+          <FilterSelect
+            label="الكابتن"
+            allLabel="كل الكباتن"
+            options={captainOptions}
+            value={url.get('captain')}
+            onChange={(captain) => url.set({ captain })}
+            error={fields.captain_id?.[0]}
+          />
         ) : null}
       </Card>
 

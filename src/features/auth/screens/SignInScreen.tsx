@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { PasswordInput } from '@/components/ui/PasswordInput';
-import { clerkErrorField, clerkErrorMessage, CLERK_FALLBACK_MESSAGE } from '../clerk-errors';
+import { applyClerkError } from '../clerk-errors';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { FormError } from '../components/FormError';
 import { CaptchaSlot } from '../components/CaptchaSlot';
@@ -167,10 +167,7 @@ function CredentialsForm({
     setFormError(null);
     const error = await onSubmit(values);
     if (!error) return;
-    const field = clerkErrorField(error);
-    const message = clerkErrorMessage(error);
-    if (field === 'email' || field === 'password') form.setError(field, { message });
-    else setFormError(message);
+    applyClerkError(error, ['email', 'password'], (field, message) => form.setError(field, { message }), setFormError);
   });
 
   return (
@@ -229,8 +226,7 @@ function ResetEmailForm({
     setFormError(null);
     const error = await onSubmit(email);
     if (!error) return;
-    if (clerkErrorField(error) === 'email') form.setError('email', { message: clerkErrorMessage(error) });
-    else setFormError(clerkErrorMessage(error));
+    applyClerkError(error, ['email'], (field, message) => form.setError(field, { message }), setFormError);
   });
 
   return (
@@ -269,11 +265,7 @@ function NewPasswordForm({ onSubmit }: { onSubmit: (password: string) => Promise
     setFormError(null);
     const error = await onSubmit(password);
     if (!error) return;
-    if (clerkErrorField(error) === 'password') {
-      form.setError('password', { message: clerkErrorMessage(error) });
-    } else {
-      setFormError(clerkErrorMessage(error) || CLERK_FALLBACK_MESSAGE);
-    }
+    applyClerkError(error, ['password'], (field, message) => form.setError(field, { message }), setFormError);
   });
 
   return (

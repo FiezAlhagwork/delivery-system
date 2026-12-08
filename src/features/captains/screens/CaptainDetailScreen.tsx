@@ -3,8 +3,10 @@
 import { CalendarX, ClipboardList, MessageCircle, Phone, Truck } from 'lucide-react';
 import Link from 'next/link';
 import { DetailState } from '@/components/layout/DetailState';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader, EmptyState } from '@/components/ui/Card';
+import { Stat } from '@/components/ui/Stat';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
 import type { CaptainDetail } from '@/lib/api/types';
@@ -42,9 +44,7 @@ function ProfileCard({ captain }: { captain: CaptainDetail }) {
       <CardBody className="flex flex-col gap-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <span className="flex size-14 items-center justify-center rounded-xl bg-secondary text-xl font-bold text-primary">
-              {captain.name.charAt(0)}
-            </span>
+            <Avatar name={captain.name} />
             <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-bold text-foreground">{captain.name}</h2>
@@ -70,17 +70,14 @@ function ProfileCard({ captain }: { captain: CaptainDetail }) {
           {captain.queue_position !== null ? <Stat label="الدور" value={String(captain.queue_position)} /> : null}
           {captain.waiting_since ? <Stat label="ينتظر منذ" value={formatTime(captain.waiting_since)} /> : null}
           {can('accounting.manage') && captain.balance !== undefined ? (
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs text-muted">الرصيد</dt>
-              <dd>
-                <Link
-                  href={`/accounting/${captain.id}`}
-                  className="text-lg font-bold text-foreground tabular-nums hover:underline"
-                >
+            <Stat
+              label="الرصيد"
+              value={
+                <Link href={`/accounting/${captain.id}`} className="hover:underline">
                   {formatMoney(captain.balance)}
                 </Link>
-              </dd>
-            </div>
+              }
+            />
           ) : null}
         </dl>
 
@@ -92,15 +89,6 @@ function ProfileCard({ captain }: { captain: CaptainDetail }) {
         {captain.notes ? <p className="text-sm text-muted">{captain.notes}</p> : null}
       </CardBody>
     </Card>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="text-lg font-bold text-foreground tabular-nums">{value}</dd>
-    </div>
   );
 }
 

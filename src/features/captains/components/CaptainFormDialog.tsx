@@ -1,12 +1,12 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Phone } from 'lucide-react';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { FormDialog } from '@/components/ui/Dialog';
 import { Field } from '@/components/ui/Field';
 import { Input, Textarea } from '@/components/ui/Input';
+import { PhoneInput } from '@/components/ui/PhoneInput';
 import { toast } from '@/components/ui/Toast';
 import { handleFormError } from '@/lib/api/form-errors';
 import type { CaptainWithStatus } from '@/lib/api/types';
@@ -83,7 +83,7 @@ function CaptainForm({
         <Input {...form.register('name')} autoFocus autoComplete="off" />
       </Field>
       <Field label="رقم الموبايل" required error={errors.mobile?.message} description="مثال: 0944123456">
-        <Input {...form.register('mobile')} type="tel" dir="ltr" startIcon={<Phone />} autoComplete="off" />
+        <PhoneInput {...form.register('mobile')} />
       </Field>
       <Field label="ملاحظات" error={errors.notes?.message}>
         <Textarea {...form.register('notes')} rows={3} />

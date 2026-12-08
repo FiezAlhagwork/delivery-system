@@ -3,7 +3,7 @@
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-type NumberInputProps = {
+export type NumberInputProps = {
   /** NaN while the field is empty (zod then says "أدخل رقماً"). */
   value: number;
   onChange: (value: number) => void;

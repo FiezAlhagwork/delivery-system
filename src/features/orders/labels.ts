@@ -1,9 +1,14 @@
-import type { DeliveryMethod, StatusHistoryItem } from '@/lib/api/types';
+import type { DeliveryMethod, PrintType, StatusHistoryItem } from '@/lib/api/types';
 import type { OrderModified } from './keys';
 
 export const DELIVERY_METHOD_LABELS: Record<DeliveryMethod, string> = {
   print: 'فاتورة مطبوعة',
   whatsapp: 'واتساب',
+};
+
+export const PRINT_TYPE_LABELS: Record<PrintType, string> = {
+  print: 'طباعة',
+  pdf: 'PDF',
 };
 
 export const HISTORY_EVENT_LABELS: Record<StatusHistoryItem['event'], string> = {

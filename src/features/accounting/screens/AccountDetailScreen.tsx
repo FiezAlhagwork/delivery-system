@@ -7,6 +7,7 @@ import { DetailState } from '@/components/layout/DetailState';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader, EmptyState } from '@/components/ui/Card';
+import { Stat } from '@/components/ui/Stat';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table';
 import type { CaptainAccountDetail, Payment } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
@@ -90,15 +91,6 @@ function SummaryCard({ account }: { account: CaptainAccountDetail }) {
         />
       ) : null}
     </Card>
-  );
-}
-
-function Stat({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className={cn('font-bold text-foreground tabular-nums', strong ? 'text-2xl' : 'text-lg')}>{value}</dd>
-    </div>
   );
 }
 
