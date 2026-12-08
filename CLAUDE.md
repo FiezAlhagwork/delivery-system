@@ -7,10 +7,12 @@ Phase 1 is this dashboard only. The UI is Arabic (RTL). Code, comments and commi
 **Source of truth for the API:** the backend's `openapi.yaml` and Technical Design (TDD) §5.
 **Rule:** never change an endpoint, field, error code or event name without agreeing with the
 backend developer first.
+**Missing endpoint, field or contract detail:** add it to `BACKEND_REQUESTS.md` (sent to the backend
+developer) and wait. Never work around it.
 
 ## Domain at a glance
 
-- Order states: `NEW`, `WITH_CAPTAIN`, `DELIVERED`, `CANCELLED`.
+- Order states: `NEW`, `CAPTAIN_WITH`, `DELIVERED`, `CANCELLED`.
 - Captain state is computed by the server: available / busy / full / absent. A captain can hold a
   configurable number of open orders (default 2, range 1 to 5). Captains are offered in queue
   order (longest waiting first).
@@ -18,8 +20,8 @@ backend developer first.
   computed by the server.
 - Alerts: sound only for a new order in the queue. Orange "waiting" after 10 minutes, red "late"
   after 60 minutes.
-- Invoice: thermal print from the browser, plus PDF download that staff send manually (WhatsApp).
-  No public links are stored.
+- Invoice: thermal print from the browser. The PDF is made in the browser too (downloaded directly)
+  and staff send it manually (WhatsApp). No public links are stored.
 
 ## Tech stack
 
@@ -36,8 +38,8 @@ backend developer first.
 | Auth | Clerk (`@clerk/nextjs`) | email + password, OTP at registration only. Check current Clerk docs for setup |
 | Real-time | laravel-echo + pusher-js | client for the backend's Reverb server |
 | Compiler | React Compiler | no manual `useMemo` / `useCallback` / `memo` |
-| Font | Dubai via `next/font/local` | temporary until the design is approved |
-| Charts | none | reports are tables + Excel export (server-generated, we only download it) |
+| Font | IBM Plex Sans Arabic via `next/font/google` | self-hosted at build time, loaded once in `app/layout.tsx` |
+| Charts | Recharts | stats screen only. Imported **only** inside `components/ui/charts`. Reports stay tables + server Excel |
 
 ### Next.js is used as a client app only
 
@@ -64,9 +66,10 @@ src/
 ├── app/                              # Next routes. Pages are thin: they import screens from features
 │   ├── layout.tsx                    # <html dir="rtl">, font, providers
 │   ├── providers.tsx                 # Clerk, QueryClient, setTokenGetter, Echo
-│   ├── sign-in/[[...sign-in]]/page.tsx
+│   ├── sign-in/page.tsx              # our own screens on Clerk hooks (features/auth)
+│   ├── sign-up/page.tsx
 │   └── (dashboard)/
-│       ├── layout.tsx                # /me gate, sidebar, no-access screen, RoleRoute
+│       ├── layout.tsx                # /me gate, sidebar, no-access screen, route guard
 │       ├── page.tsx                  # dashboard
 │       ├── orders/page.tsx
 │       ├── orders/[id]/page.tsx
@@ -166,7 +169,10 @@ on other devices (see Real-time).
 
 ### Sign-in (Clerk)
 
-- Email + password through Clerk's components. OTP is only part of registration.
+- Email + password on **our own screens** (`features/auth`) built on Clerk's hooks (`useSignIn`,
+  `useSignUp`). No Clerk UI components anywhere. OTP is part of registration (and Clerk's
+  new-device check). Clerk's English error messages are mapped to Arabic in
+  `features/auth/clerk-errors.ts` (Clerk errors only; API errors keep the server message).
 - No custom login logic, no token storage by us, no cookies.
 - `providers.tsx` wraps the app with `ClerkProvider`, then calls `setTokenGetter(getToken)` once.
 - Signed-out users are redirected to sign-in by the Clerk proxy (`proxy.ts`). Every route except sign-in
@@ -186,37 +192,42 @@ There is no password field anywhere in our app.
 ### The first request: `GET /me`
 
 After sign-in, the **first** request is `GET /api/v1/me`. Nothing renders before it resolves.
-It returns `{ id, name, email, role }` where `role` is `manager` or `employee`.
+It returns a flat object (no `data` wrapper): `{ id, name, email, role, permissions }`.
+`role` is `admin` (manager) or `staff` (employee). `permissions` is the server matrix (SRS §4.2).
 
 - **403** from `/me` shows a full-screen **no-access page** with the server `message` and a
-  sign-out button. Do not retry, do not toast. Two cases, told apart by `code`:
-  `ACCOUNT_NOT_AUTHORIZED` ("هذا الإيميل غير مصرّح له بالدخول، تواصل مع المدير") and
-  `ACCOUNT_INACTIVE` ("حسابك معطّل، تواصل مع المدير").
-- `role` lives in one `useMe()` query. Never copy it to another store or `localStorage`.
+  sign-out button. Do not retry, do not toast. Two codes: `ACCOUNT_NOT_AUTHORIZED` and
+  `ACCOUNT_INACTIVE`. The same codes on any later request (account deactivated mid-session)
+  refetch `/me`, so the same page shows (`lib/query-client.ts`).
+- `role` and `permissions` live in one `useMe()` query. Never copy them to another store or
+  `localStorage`.
+- A **401** or network error from `/me` shows an error screen (server message, retry, sign out),
+  never an automatic sign-out: a token the API rejects would loop back to sign-in.
 
 ### Two roles
 
 | Role | Sees |
 |---|---|
-| `manager` | everything |
-| `employee` | dashboard, orders, customers, captains board. **No** accounting, reports, settings, users, activity log |
+| `admin` | everything |
+| `staff` | dashboard, orders, customers, captains board. **No** accounting, reports, settings, users, activity log |
 
-The exact matrix is TDD §7. If this table and TDD §7 disagree, TDD §7 wins and this file gets fixed.
+The UI never decides this from the role: it reads `permissions`. If they disagree, the server wins.
 
 ### Two kinds of checks
 
-1. **Screen level (by role):** `config/navigation.ts` has a `roles` array per item. The sidebar
-   filters by it, and `<RoleRoute roles={['manager']}>` in `(dashboard)/layout.tsx` sends anyone
-   else to the no-access screen. Hiding a link is never enough on its own, the route is guarded too.
-   The Clerk proxy (`proxy.ts`) cannot check the role, because the role comes from our backend.
-2. **Action level (by the server):** every order comes with `allowed_actions`
-   (e.g. `assign`, `cancel`, `add_payment`). Buttons render from that array only.
+1. **Screen level (by permission):** `config/navigation.ts` has an optional `permission` per item.
+   The sidebar filters by it, and `(dashboard)/layout.tsx` shows the forbidden screen for a route
+   whose permission is missing. Hiding a link is never enough on its own, the route is guarded too.
+   The Clerk proxy (`proxy.ts`) cannot check this, because permissions come from our backend.
+2. **Action level (by the server):** every order detail comes with an `actions` object of booleans
+   (`assign`, `reassign`, `unassign`, `deliver`, `edit`, `edit_fee`, `edit_share`, `print`,
+   `download_pdf`, `whatsapp_captain`, `cancel`, `reopen`). Buttons render from it only.
    **Never rebuild business rules on the client** ("if status is NEW and captain is free...").
 
 ```tsx
-const { can } = usePermission();          // role checks: can('accounting.view')
-<Can role="manager">...</Can>             // wraps role-only UI
-{order.allowed_actions.includes('cancel') && <CancelButton />}   // order actions
+const { can } = usePermission();          // can('accounting.manage')
+<Can permission="accounting.manage">...</Can>   // hides UI the user may not use
+{order.actions.cancel && <CancelButton />}   // order actions
 ```
 
 ### The server always has the last word
@@ -243,17 +254,23 @@ tell the backend developer.
 
 | code | UI behavior |
 |---|---|
-| `CAPTAIN_FULL` | keep the assign dialog open, show the message, refetch `captains/board` |
-| `CAPTAIN_ABSENT` / `CAPTAIN_INACTIVE` | same: keep the dialog open and refetch the board |
-| `CAPTAIN_UNAVAILABLE` | toast the message, order stays unassigned |
-| `CAPTAIN_HAS_OPEN_ORDERS` | toast, with a link to the captain's open orders |
-| `INVALID_TRANSITION` / `INVALID_STATE` | toast + refetch the item (someone else changed it) |
+| `CAPTAIN_LIMIT_REACHED` | keep the assign dialog / form open, error under the captain field, refetch `captains/selectable` |
+| `CAPTAIN_ABSENT` / `CAPTAIN_INACTIVE` | same: keep it open and refetch the selectable list |
+| `CAPTAIN_BUSY_CONFIRM_REQUIRED` | confirm dialog with the captain's current orders (`context.current_orders`), then resend with `confirm_busy: true` |
+| `INVALID_TRANSITION` / `ORDER_FINAL` | toast + refetch the order (someone else changed it) |
 | `STALE_ORDER` | banner "عُدّل الطلب من جهاز آخر" with a Refresh button. Do not overwrite the form |
 | `ORDER_LOCKED` | toast + refetch (the order is locked by a payment) |
-| `SHARE_EXCEEDS_FEE` | error under the fee / share field |
+| `SHARE_GREATER_THAN_FEE` | error under the fee / share field |
+| `CUSTOMER_NOT_FOUND` | only from `customers/lookup`: not an error, show the new-customer fields |
+| `ORDER_HAS_NO_CAPTAIN` | toast + refetch (invoice) |
+| `TOO_MANY_REQUESTS` | quick search only: a quiet line under the field, no toast |
 | `PAYMENT_EXCEEDS_BALANCE` | error under the amount field, refetch balance |
-| `NOT_LAST_PAYMENT` | toast + refetch payments |
+| `PAYMENT_NOT_LAST` / `NO_PAYMENT_TO_CANCEL` | toast + refetch payments |
 | `LAST_MANAGER` / `SELF_DEACTIVATION` | toast, nothing else |
+| `LAST_ACTIVE_ADMIN` | toast, nothing else (users screen) |
+| `MOBILE_TAKEN` | error under the mobile field, plus a link to the existing customer (`context.customer_id`) |
+| `CAPTAIN_MOBILE_TAKEN` | error under the mobile field |
+| `CAPTAIN_HAS_OPEN_ORDER` / `CAPTAIN_ALREADY_ABSENT` / `CAPTAIN_NOT_ABSENT` | toast + refetch captains |
 | `ACCOUNT_NOT_AUTHORIZED` / `ACCOUNT_INACTIVE` | only from `/me`: no-access page (see Auth) |
 
 Unknown code: show `message` if present, else a generic Arabic toast.
@@ -328,13 +345,16 @@ All formatting lives in `lib/format.ts`. Components never format by hand.
 - **Edit conflicts:** every edit sends back the `updated_at` it loaded. A `409 STALE_ORDER` is
   handled as in Errors.
 - **Language and direction:** UI is Arabic, `dir="rtl"`.
-- **Invoice:** print calls `POST /orders/{id}/print` (see TDD §8), then prints the invoice
-  component with its own 80mm stylesheet. PDF is a download from `GET /orders/{id}/invoice.pdf`.
-  No public links.
+- **Invoice:** data from `GET /orders/{id}/invoice`. Print and PDF both call
+  `POST /orders/{id}/prints` (`type: print | pdf`). Both render the invoice component in a hidden
+  iframe (`InvoicePrintFrame`) with its own 80mm stylesheet. Print opens the print dialog with the
+  page sized to the invoice. PDF draws the invoice with `html2canvas-pro` and saves a one-page 80mm
+  file with `jspdf`, both loaded on demand and used only there (BACKEND_REQUESTS #13: no server
+  PDF). No public links.
 
 ## Design
 
-The design is **not final**. Font (Dubai) and colors are temporary. So nothing visual is hardcoded:
+Font and colors are approved, but nothing visual is hardcoded:
 changing the look later must mean editing `styles/globals.css` only.
 
 - **Tokens only:** colors, radius, spacing and font live in `@theme` (Tailwind v4) in
@@ -343,7 +363,7 @@ changing the look later must mean editing `styles/globals.css` only.
   and one token per order status (`new`, `with-captain`, `delivered`, `cancelled`) and per alert
   level (`waiting` = orange, `late` = red). One `StatusBadge` component uses them. No screen
   colors a status by itself.
-- **Font:** one token `--font-sans`. The Dubai files are loaded in one place only.
+- **Font:** one token `--font-sans` (IBM Plex Sans Arabic). The font is loaded in one place only (`app/layout.tsx`).
 - **RTL first:** `dir="rtl"` on `<html>`. Use logical utilities (`ms-`, `me-`, `ps-`, `pe-`,
   `start-`, `end-`, `text-start`), never `left` / `right` / `ml-` / `mr-`.
 - **Components:** everything reusable is in `components/ui`. Base UI is imported **only** there.
@@ -352,8 +372,9 @@ changing the look later must mean editing `styles/globals.css` only.
   It must look the same whatever the app design becomes.
 - **No UI library on top** (no shadcn, MUI, Ant). If a component is missing, build it in
   `components/ui`.
-- **Brand data:** office name and logo come from Settings (`GET /settings`), never from the code.
-  Until the client sends them, show a neutral placeholder name and logo.
+- **Brand data:** the office is **E.GO Delivery** (yellow on black). Its colors live in the tokens and
+  its logo is the `Logo` component in `components/ui` (an approximation until the client sends the
+  original vector). This is the default only: a name / logo returned by `GET /settings` wins.
 
 ## Environment and deployment
 
@@ -390,7 +411,7 @@ notes. The app cannot do it.
 1. **Setup:** Next + Tailwind tokens, Clerk, the five layers, types from `openapi.yaml`.
    `lib/api/schema.d.ts` is never written by hand or as a stub: it is generated with
    `npm run gen:api` only once the real `openapi.yaml` is in the repo root.
-2. **Auth shell:** sign-in, `/me` gate, sidebar by role, no-access screen.
+2. **Auth shell:** sign-in, `/me` gate, sidebar by permission, no-access screen.
 3. **Captains:** list, add, absence toggle, board.
 4. **Customers:** list, search by phone, add.
 5. **Orders:** new order, assign / reject, delivered, cancel, edit, details.
@@ -407,12 +428,14 @@ Until the backend is ready, build against the contract in TDD §5 and keep mock 
 
 - Call axios / `fetch` inside a component. Always the hook.
 - Write API types by hand. They come from `lib/api/schema.d.ts`.
-- Rebuild business rules on the client. Buttons come from `allowed_actions`.
+- Rebuild business rules on the client. Order buttons come from `actions`.
 - Use floats for money, or format money / phone / time outside `lib/format.ts`.
 - Hardcode a color, or use `left` / `right` / `ml-` / `mr-` classes.
 - Add `useMemo` / `useCallback` / `memo` (React Compiler handles it).
 - Show an English or raw server message.
 - Store role or token in `localStorage`.
 - Use `any`.
-- Use Server Actions or Route Handlers, add another UI library, or add a charts library.
+- Use Server Actions or Route Handlers, or add another UI library. Import Recharts outside `components/ui/charts`.
 - Change an endpoint, field, error code or event without agreeing with the backend developer.
+- Work around a missing endpoint or field (borrowing data from another endpoint, deriving it on
+  the client). Report it to the backend developer instead.

@@ -30,6 +30,7 @@ if (!parsed.success) {
 
 export const env = {
   ...parsed.data,
+  isDev: process.env.NODE_ENV !== 'production',
   /** Origin without a trailing slash. */
   NEXT_PUBLIC_API_URL: parsed.data.NEXT_PUBLIC_API_URL.replace(/\/+$/, ''),
 };

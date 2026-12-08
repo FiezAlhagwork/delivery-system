@@ -1,23 +1,32 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { toast } from '@/components/ui/Toast';
 import { toApiError } from '@/lib/api/errors';
+import { authKeys } from '@/lib/auth/keys';
+import { isAccountBlocked } from '@/lib/auth/use-me';
 
 /**
  * Global fallback for errors no screen handles itself:
- * 403 → role toast, 5xx / network → connection toast.
+ * account blocked (deactivated mid-session) → refetch /me, the gate shows the no-access page;
+ * 403 → role toast; 5xx / network → connection toast.
  * 409 / 422 are handled per code in the feature hooks (CLAUDE.md › Errors).
  * Queries can opt out with `meta: { silent: true }` (e.g. GET /me, which has its own screen).
  */
-function notifyGlobal(error: unknown, silent: boolean) {
-  if (silent) return;
-  const apiError = toApiError(error);
-  if (apiError.status === 403 || apiError.isNetwork) toast(apiError.message);
-}
-
 export function createQueryClient() {
-  return new QueryClient({
+  const notifyGlobal = (error: unknown, silent: boolean, fromMe = false) => {
+    // /me itself answering 403 is handled by the gate; refetching it here would loop forever.
+    if (isAccountBlocked(error) && !fromMe) {
+      void client.invalidateQueries({ queryKey: authKeys.me });
+      return;
+    }
+    if (silent) return;
+    const apiError = toApiError(error);
+    if (apiError.status === 403 || apiError.isNetwork) toast(apiError.message);
+  };
+
+  const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
-      onError: (error, query) => notifyGlobal(error, query.meta?.silent === true),
+      onError: (error, query) =>
+        notifyGlobal(error, query.meta?.silent === true, query.queryKey[0] === authKeys.me[0]),
     }),
     mutationCache: new MutationCache({
       onError: (error, _vars, _ctx, mutation) =>
@@ -33,6 +42,7 @@ export function createQueryClient() {
       mutations: { retry: false },
     },
   });
+  return client;
 }
 
 declare module '@tanstack/react-query' {
