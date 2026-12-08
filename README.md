@@ -43,23 +43,8 @@ The backend's `docs/openapi.yaml` is the source of truth. When it changes:
 Anything missing from the API goes to [BACKEND_REQUESTS.md](BACKEND_REQUESTS.md). The frontend never
 works around it.
 
-## Deploy
+## Deploy and office setup
 
-- `next.config.ts` uses `output: 'standalone'`. The [Dockerfile](Dockerfile) builds it and runs
-  `node server.js`, so it can sit next to the backend in the same `docker compose`.
-- Pass the production values at build time:
-  - `NEXT_PUBLIC_API_URL`: the API's HTTPS origin.
-  - `NEXT_PUBLIC_REVERB_HOST`, `_PORT`, `_SCHEME=https`: Reverb over `wss`.
-  - The Clerk production keys.
-- On the backend:
-  - `FRONTEND_URL` must be this app's origin, for CORS and the Reverb origin check.
-  - Follow the backend's `docs/DEPLOY_CHECKLIST.md`.
-
-## Office computer (printing)
-
-- Make the 80mm thermal printer the Windows default printer, with 80mm paper and no margins.
-- "طباعة الفاتورة" opens the print dialog with a page sized to the invoice.
-- To print silently with no dialog, start Chrome with `--kiosk-printing`. Close every Chrome window
-  first.
-- "تنزيل PDF" downloads `فاتورة-N.pdf` directly. It is made in the browser, so no server setup is
-  needed.
+See [DEPLOYMENT.md](DEPLOYMENT.md): building and running on a normal server (Node + reverse proxy,
+no Docker needed), the production variables, what the backend and Clerk need, and the office PC
+printing setup.
