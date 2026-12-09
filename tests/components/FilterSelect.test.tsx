@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';
-import { FilterSelect } from './FilterSelect';
+import { FilterSelect } from '@/components/ui/FilterSelect';
 
 const options = [
   { value: 'NEW', label: 'جديد' },

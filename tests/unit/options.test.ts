@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { optionsFromLabels } from './options';
+import { optionsFromLabels } from '@/lib/options';
 
 it('builds select options in key order', () => {
   expect(optionsFromLabels({ a: 'أ', b: 'ب' })).toEqual([

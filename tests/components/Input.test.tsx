@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { expect, it, vi } from 'vitest';
-import { Field } from './Field';
-import { Textarea } from './Input';
-import { PhoneInput } from './PhoneInput';
+import { Field } from '@/components/ui/Field';
+import { Textarea } from '@/components/ui/Input';
+import { PhoneInput } from '@/components/ui/PhoneInput';
 
 function NoteForm({ onSubmit }: { onSubmit: (values: { body: string }) => void }) {
   const form = useForm({ defaultValues: { body: '' } });

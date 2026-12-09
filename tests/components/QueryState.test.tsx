@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { QueryState } from './QueryState';
+import { QueryState } from '@/components/ui/QueryState';
 
 const query = (state: Partial<UseQueryResult<string[]>>) =>
   ({ isPending: false, isError: false, isPlaceholderData: false, data: undefined, refetch: vi.fn(), ...state }) as UseQueryResult<

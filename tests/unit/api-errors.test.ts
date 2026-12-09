@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { axiosError } from '@/test/axios-error';
-import { ApiError, applyFieldErrors, GENERIC_MESSAGES, toApiError } from './errors';
+import { axiosError } from '../helpers/axios-error';
+import { ApiError, applyFieldErrors, GENERIC_MESSAGES, toApiError } from '@/lib/api/errors';
 
 describe('toApiError', () => {
   it('keeps 422 field messages', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cancelSchema, money, newCustomerSchema, orderSchema } from './schemas';
+import { cancelSchema, money, newCustomerSchema, orderSchema } from '@/features/orders/schemas';
 
 const firstMessage = (result: { success: boolean; error?: { issues: { message: string }[] } }) =>
   result.error?.issues[0]?.message;

@@ -4,8 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { expect, it, vi } from 'vitest';
 import { paymentSchema, type PaymentFormInput, type PaymentFormOutput } from '@/features/accounting/schemas';
-import { Field } from './Field';
-import { FormNumberInput } from './FormNumberInput';
+import { Field } from '@/components/ui/Field';
+import { FormNumberInput } from '@/components/ui/FormNumberInput';
 
 function PaymentForm({ onSubmit }: { onSubmit: (values: PaymentFormOutput) => void }) {
   const form = useForm<PaymentFormInput, unknown, PaymentFormOutput>({

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { axiosError } from '@/test/axios-error';
-import { GENERIC_MESSAGES } from './api/errors';
-import { createQueryClient } from './query-client';
+import { axiosError } from '../helpers/axios-error';
+import { GENERIC_MESSAGES } from '@/lib/api/errors';
+import { createQueryClient } from '@/lib/query-client';
 
 const toast = vi.hoisted(() => vi.fn());
 vi.mock('@/components/ui/Toast', () => ({ toast }));

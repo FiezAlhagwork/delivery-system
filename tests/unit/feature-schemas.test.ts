@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { paymentSchema } from './accounting/schemas';
-import { captainSchema } from './captains/schemas';
-import { customerSchema } from './customers/schemas';
-import { settingsSchema } from './settings/schemas';
-import { createUserSchema } from './users/schemas';
+import { paymentSchema } from '@/features/accounting/schemas';
+import { captainSchema } from '@/features/captains/schemas';
+import { customerSchema } from '@/features/customers/schemas';
+import { settingsSchema } from '@/features/settings/schemas';
+import { createUserSchema } from '@/features/users/schemas';
 
 describe('payment', () => {
   it('needs at least 1 pound, whole', () => {

@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { makeMe, renderWithQuery } from '@/test/render';
-import { Can } from './Can';
+import { makeMe, renderWithQuery } from '../helpers/render';
+import { Can } from '@/lib/auth/Can';
 
 it('hides what the user may not use', () => {
   renderWithQuery(<Can permission="accounting.manage">الحسابات</Can>);

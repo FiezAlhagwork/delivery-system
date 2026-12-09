@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ORDER_STATUS_LABELS, StatusBadge } from './StatusBadge';
+import { ORDER_STATUS_LABELS, StatusBadge } from '@/components/ui/StatusBadge';
 
 describe('StatusBadge', () => {
   it.each([

@@ -18,6 +18,6 @@ for (const role of ['admin', 'staff'] as const) {
     await page.goto('/');
     // GET /me answered: the sidebar is there.
     await expect(page.getByRole('link', { name: 'الطلبات' })).toBeVisible();
-    await page.context().storageState({ path: `e2e/.auth/${role}.json` });
+    await page.context().storageState({ path: `tests/e2e/.auth/${role}.json` });
   });
 }

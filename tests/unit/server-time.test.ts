@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { minutesSince, serverNow, syncServerTime } from './server-time';
+import { minutesSince, serverNow, syncServerTime } from '@/lib/server-time';
 
 describe('server time', () => {
   beforeEach(() => {

@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
-import { invalidateKeys, OFFICE_EVENTS, RECONNECT_KEYS, SOUND_EVENT, USER_EVENTS } from './events';
+import { invalidateKeys, OFFICE_EVENTS, RECONNECT_KEYS, SOUND_EVENT, USER_EVENTS } from '@/lib/realtime/events';
 
 it('refreshes the dashboard on every office event', () => {
   for (const keys of Object.values(OFFICE_EVENTS)) {

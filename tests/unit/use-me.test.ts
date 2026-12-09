@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { axiosError } from '@/test/axios-error';
-import { isAccountBlocked } from './use-me';
+import { axiosError } from '../helpers/axios-error';
+import { isAccountBlocked } from '@/lib/auth/use-me';
 
 it.each([
   [403, 'ACCOUNT_NOT_AUTHORIZED', true],

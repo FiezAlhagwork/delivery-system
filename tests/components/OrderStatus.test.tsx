@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { OrderStatus } from './OrderStatus';
+import { OrderStatus } from '@/features/orders/components/OrderStatus';
 
 const quiet = { waiting_minutes: null, is_waiting_alert: false, late_minutes: null, is_late: false };
 

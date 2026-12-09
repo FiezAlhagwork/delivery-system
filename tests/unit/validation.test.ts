@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mobileField, optionalText } from './validation';
+import { mobileField, optionalText } from '@/lib/validation';
 
 describe('mobileField', () => {
   it.each(['0944123456', '+963 944 123 456', '00963944123456'])('accepts %s', (input) => {

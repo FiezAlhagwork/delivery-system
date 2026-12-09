@@ -12,7 +12,7 @@ import {
   formatTime,
   formatWorkDay,
   normalizePhone,
-} from './format';
+} from '@/lib/format';
 
 describe('formatMoney', () => {
   it('adds thousands separators with western digits', () => {

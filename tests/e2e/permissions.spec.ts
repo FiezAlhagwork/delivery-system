@@ -12,7 +12,7 @@ test('staff see only the operations screens in the sidebar', async ({ page }) =>
   }
 });
 
-for (const path of ['/accounting', '/settings', '/users']) {
+for (const path of ['/accounting', '/stats', '/reports', '/users', '/activity-log', '/settings']) {
   test(`staff opening ${path} directly get the forbidden screen`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByText('لا تملك صلاحية لهذه الصفحة')).toBeVisible();

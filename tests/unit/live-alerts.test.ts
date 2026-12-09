@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { OrderAlerts } from '@/lib/api/types';
-import { liveAlerts, liveCaptainOrder } from './live-alerts';
+import { liveAlerts, liveCaptainOrder } from '@/features/orders/live-alerts';
 
 // The module also exports hooks that read settings; they are not used here.
 vi.mock('@/features/settings/hooks', () => ({ usePublicSettings: vi.fn() }));

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { applyClerkError, clerkErrorCode, clerkErrorField, clerkErrorMessage } from './clerk-errors';
+import { applyClerkError, clerkErrorCode, clerkErrorField, clerkErrorMessage } from '@/features/auth/clerk-errors';
 
 const clerk = (code: string) => ({ errors: [{ code, message: 'English text' }] });
 

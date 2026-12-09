@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { axiosError } from '@/test/axios-error';
-import { handleFormError, toastActionError } from './form-errors';
+import { axiosError } from '../helpers/axios-error';
+import { handleFormError, toastActionError } from '@/lib/api/form-errors';
 
 const toast = vi.hoisted(() => vi.fn());
 vi.mock('@/components/ui/Toast', () => ({ toast }));

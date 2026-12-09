@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Pagination } from './Pagination';
+import { Pagination } from '@/components/ui/Pagination';
 
 describe('Pagination', () => {
   it('renders nothing for a single page without a total', () => {

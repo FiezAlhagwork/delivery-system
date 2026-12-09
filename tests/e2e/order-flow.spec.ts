@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { deliverOrder } from './helpers';
 
 /**
  * The office's main day: add a captain, take a call from a new customer, queue the order,
@@ -70,10 +71,7 @@ test('admin runs an order from the call to delivery', async ({ page }) => {
   });
 
   await test.step('mark it delivered', async () => {
-    await page.getByRole('button', { name: 'تم التوصيل' }).click();
-    const confirm = page.getByRole('dialog', { name: `تم توصيل الطلب #${orderNumber}؟` });
-    await confirm.getByRole('button', { name: 'تم التوصيل' }).click();
-    await expect(page.getByText('تم التسليم').first()).toBeVisible();
+    await deliverOrder(page, orderNumber);
   });
 
   await test.step('find the customer by phone, typed in +963 form', async () => {
