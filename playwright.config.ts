@@ -11,12 +11,17 @@ if (existsSync('.env')) process.loadEnvFile('.env');
  */
 const baseURL = 'http://localhost:3000';
 
+// `npm run test:e2e:watch` (--headed): real Chrome, slowed down so a person can follow each step.
+// The flag is copied to the env so the test workers (which re-read this file) see it too.
+const watch = process.argv.includes('--headed') || process.env.E2E_WATCH === '1';
+if (watch) process.env.E2E_WATCH = '1';
+
 export default defineConfig({
-  testDir: './e2e',
+  testDir: './tests/e2e',
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 60_000,
+  timeout: watch ? 180_000 : 60_000,
   expect: { timeout: 15_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
@@ -25,6 +30,7 @@ export default defineConfig({
     timezoneId: 'Asia/Damascus',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    ...(watch && { channel: 'chrome', launchOptions: { slowMo: 700 } }),
   },
   projects: [
     { name: 'setup', testMatch: /global\.setup\.ts/ },
@@ -36,14 +42,15 @@ export default defineConfig({
     },
     {
       name: 'admin',
-      testMatch: /(order-flow)\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/admin.json' },
+      testMatch: /\.spec\.ts$/,
+      testIgnore: /(auth|permissions)\.spec\.ts$/,
+      use: { ...devices['Desktop Chrome'], storageState: 'tests/e2e/.auth/admin.json' },
       dependencies: ['setup'],
     },
     {
       name: 'staff',
       testMatch: /permissions\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'], storageState: 'e2e/.auth/staff.json' },
+      use: { ...devices['Desktop Chrome'], storageState: 'tests/e2e/.auth/staff.json' },
       dependencies: ['setup'],
     },
   ],

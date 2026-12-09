@@ -112,6 +112,7 @@ src/
 ├── config/navigation.ts              # sidebar items with allowed roles
 ├── styles/globals.css                # Tailwind + @theme tokens
 └── proxy.ts                          # Clerk sign-in protection (Next 16 name for middleware.ts)
+tests/                                # all tests: unit/, components/ (Vitest), e2e/ (Playwright), helpers/
 ```
 
 ### Code conventions

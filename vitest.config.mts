@@ -12,8 +12,8 @@ export default defineConfig({
     environment: 'jsdom',
     // Testing Library cleans up after each test only when the test globals exist.
     globals: true,
-    include: ['src/**/*.test.{ts,tsx}'],
-    setupFiles: ['./vitest.setup.ts'],
+    include: ['tests/{unit,components}/**/*.test.{ts,tsx}'],
+    setupFiles: ['./tests/setup.ts'],
     // Damascus formatting must not depend on the machine running the tests.
     env: { TZ: 'UTC' },
   },

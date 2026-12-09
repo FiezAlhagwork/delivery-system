@@ -40,14 +40,41 @@ All variables are in [.env.example](.env.example).
 | `npm test` | logic and component tests (Vitest + Testing Library). Fast, no backend needed |
 | `npm run test:watch` | the same, re-running on save |
 | `npm run test:e2e` | browser flows (Playwright) against the real local backend |
+| `npm run test:e2e:watch` | same flows in a visible Chrome, slowed down to watch each step |
 
-- Unit and component tests sit next to the file they test (`format.test.ts` next to `format.ts`).
-  Shared helpers are in `src/test/`.
-- E2E tests are in `e2e/`. They cover:
-  - sign-in;
-  - staff permissions;
-  - the full order flow: add a captain, new customer, queue, assign, invoice PDF, delivered,
-    phone search.
+All tests live in `tests/`:
+
+```
+tests/
+├── unit/          logic: format, validation, errors, schemas, alerts, realtime events…
+├── components/    UI components with Testing Library (no backend)
+├── e2e/           browser flows with Playwright, one file per screen
+│   ├── helpers.ts shared steps: add a captain, take an order, deliver…
+│   └── .auth/     saved sign-in sessions (generated, not committed)
+├── helpers/       render with a seeded /me, fake axios errors
+└── setup.ts       Vitest setup (jest-dom, dummy env)
+```
+
+- E2E covers every screen, one spec per screen:
+
+  | Spec | What it covers |
+  |---|---|
+  | `auth` | sign-in page and wrong password |
+  | `permissions` | staff sidebar and the manager-only routes |
+  | `order-flow` | the full call → queue → assign → invoice PDF → delivered flow |
+  | `orders` | edit, assign, switch captain, take back, cancel, reopen |
+  | `captains` | add, edit, absent / present, profile, stop / reactivate |
+  | `customers` | add, +963 search, edit, addresses, hide |
+  | `dashboard` | counters, queue, captain board, sound button |
+  | `search` | quick search by order number and mobile |
+  | `accounting` | office share, balance, payment, cancel payment |
+  | `reports` | four reports and Excel export |
+  | `stats` | numbers, charts, period presets |
+  | `settings` | save and restore a value, add an area and a cancel reason |
+  | `users` | add, change role, stop / reactivate |
+  | `activity-log` | actions on an order are logged |
+
+- Run one spec: `npm run test:e2e -- captains` (or `test:e2e:watch -- captains` to watch it).
 - Before running E2E:
   - The backend API and Reverb must be running locally on a **dev** database. The tests add captains,
     customers and orders.
