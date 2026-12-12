@@ -28,7 +28,7 @@ export function Sidebar({ me, mobileOpen, onMobileOpenChange }: SidebarProps) {
     <>
       <aside
         className={cn(
-          'hidden h-screen shrink-0 transition-[width] duration-200 lg:flex',
+          'hidden h-full shrink-0 transition-[width] duration-200 lg:flex',
           collapsed ? 'w-18' : 'w-68',
         )}
       >
