@@ -1,11 +1,11 @@
-name: Deploy frontend (triggers full stack rebuild)
+name: Deploy frontend
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-# Never cancel a running deploy: killing deploy.sh mid-build can leave the server half updated.
+# Never cancel a running deploy: killing it mid-build can leave the server half updated.
 concurrency:
   group: deploy-ego-frontend
   cancel-in-progress: false
@@ -40,14 +40,37 @@ jobs:
           script: |
             set -euo pipefail
             # Concurrency groups do not cross repositories, so a server-side lock keeps the
-            # frontend and backend deploys from running deploy.sh at the same time.
+            # frontend and backend deploys from running at the same time.
             exec 9>/tmp/ego-deploy.lock
             flock 9
-            git -C /opt/delivery-frontend fetch --depth 1 origin main
-            git -C /opt/delivery-frontend reset --hard origin/main
-            cd /opt/delivery-system
+
+            cd /opt/delivery-frontend
             git fetch --depth 1 origin main
             git reset --hard origin/main
-            chmod +x deploy.sh
-            ./deploy.sh --no-pull
+
+            # NEXT_PUBLIC_* are baked into the bundle, so they go in as build args.
+            # .env is gitignored and lives only on the server.
+            set -a; . ./.env; set +a
+            docker build \
+              --build-arg NEXT_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL" \
+              --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" \
+              --build-arg NEXT_PUBLIC_REVERB_APP_KEY="$NEXT_PUBLIC_REVERB_APP_KEY" \
+              --build-arg NEXT_PUBLIC_REVERB_HOST="$NEXT_PUBLIC_REVERB_HOST" \
+              --build-arg NEXT_PUBLIC_REVERB_PORT="$NEXT_PUBLIC_REVERB_PORT" \
+              --build-arg NEXT_PUBLIC_REVERB_SCHEME="$NEXT_PUBLIC_REVERB_SCHEME" \
+              -t delivery-frontend:production .
+
+            # nginx proxies to "frontend:3000" on its own network, so join that network
+            # under the "frontend" alias. CLERK_SECRET_KEY reaches it at runtime via --env-file.
+            NET=$(docker inspect delivery-nginx-1 --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' | awk '{print $1}')
+            docker rm -f delivery-frontend-1 >/dev/null 2>&1 || true
+            docker run -d --name delivery-frontend-1 \
+              --network "$NET" --network-alias frontend \
+              --restart unless-stopped --env-file .env \
+              delivery-frontend:production
+            docker image prune -f >/dev/null
+
+            sleep 5
+            docker ps --filter name=delivery-frontend-1 --format '{{.Names}} {{.Status}}'
+            curl -fsS -o /dev/null -w 'site: %{http_code}\n' https://egodelivery.com/sign-in
             echo "Frontend deploy OK $(date -Is)"
