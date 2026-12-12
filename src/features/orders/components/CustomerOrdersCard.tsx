@@ -52,7 +52,7 @@ export function CustomerOrdersCard({ customerId }: { customerId: number }) {
               </THead>
               <TBody>
                 {list.data.map((order) => (
-                  <TR key={order.id}>
+                  <TR key={order.id} href={`/orders/${order.id}`}>
                     <TD label="الرقم">
                       <Link href={`/orders/${order.id}`} className="font-bold tabular-nums underline-offset-4 hover:underline">
                         #{order.number}

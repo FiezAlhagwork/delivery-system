@@ -64,7 +64,7 @@ export function CustomersScreen() {
                 </THead>
                 <TBody>
                   {list.data.map((customer) => (
-                    <TR key={customer.id}>
+                    <TR key={customer.id} href={`/customers/${customer.id}`}>
                       <TD label="الزبون">
                         <Link
                           href={`/customers/${customer.id}`}

@@ -111,7 +111,7 @@ function OpenOrdersCard({ captain }: { captain: CaptainDetail }) {
           </THead>
           <TBody>
             {captain.open_orders.map((order) => (
-              <TR key={order.id}>
+              <TR key={order.id} href={`/orders/${order.id}`}>
                 <TD label="رقم الطلب" className="font-semibold tabular-nums">
                   <Link href={`/orders/${order.id}`} className="underline-offset-4 hover:underline">
                     #{order.number}

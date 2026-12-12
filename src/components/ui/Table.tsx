@@ -1,10 +1,14 @@
-import type { ComponentProps } from 'react';
+'use client';
+
+import { useRouter } from 'next/navigation';
+import type { ComponentProps, MouseEvent } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
  * Plain table primitives. On wide screens it is a table with a dark head and striped rows.
  * When the table has less than 56rem of room (`@container`), every row becomes a card: each cell is a line "label: value", using the `label`
  * given to TD. A cell without a label (actions) sits at the end of the card.
+ * A row with `href` opens that page when clicked anywhere (see TR).
  */
 export function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
@@ -38,14 +42,42 @@ export function TBody({ className, ...props }: ComponentProps<'tbody'>) {
   return <tbody className={cn('@4xl:divide-y @4xl:divide-border', className)} {...props} />;
 }
 
-export function TR({ className, ...props }: ComponentProps<'tr'>) {
+/** Clicks on these keep their own behavior and never open the row. */
+const INTERACTIVE = 'a, button, input, select, textarea, label, [role="menuitem"], [role="checkbox"], [role="switch"]';
+
+type TRProps = ComponentProps<'tr'> & {
+  /**
+   * Makes the whole row open this page. The row should still hold a real link to it (the number
+   * or the name): that link is what the keyboard and screen readers use.
+   */
+  href?: string;
+};
+
+export function TR({ href, className, ...props }: TRProps) {
+  const router = useRouter();
+
+  const open = (e: MouseEvent<HTMLTableRowElement>, newTab: boolean) => {
+    if (!href) return;
+    const target = e.target as Element;
+    // Events from portals (a menu or dialog opened from this row) bubble here through React.
+    if (!e.currentTarget.contains(target)) return;
+    if (target.closest(INTERACTIVE)) return;
+    // Selecting text (e.g. to copy a phone number) is not a click on the row.
+    if (window.getSelection()?.toString()) return;
+    if (newTab) window.open(href, '_blank', 'noopener');
+    else router.push(href);
+  };
+
   return (
     <tr
       className={cn(
         'transition-colors @4xl:even:bg-table-stripe @4xl:hover:bg-table-hover',
         '@max-4xl:flex @max-4xl:flex-col @max-4xl:rounded-lg @max-4xl:border @max-4xl:border-border @max-4xl:bg-surface @max-4xl:shadow-card',
+        href && 'cursor-pointer @max-4xl:hover:border-primary',
         className,
       )}
+      onClick={href ? (e) => open(e, e.ctrlKey || e.metaKey) : undefined}
+      onAuxClick={href ? (e) => e.button === 1 && open(e, true) : undefined}
       {...props}
     />
   );
