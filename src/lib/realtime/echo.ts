@@ -23,7 +23,9 @@ export function createEcho(): AppEcho {
     wsPort: env.NEXT_PUBLIC_REVERB_PORT,
     wssPort: env.NEXT_PUBLIC_REVERB_PORT,
     forceTLS: useTLS,
-    enabledTransports: useTLS ? ['wss'] : ['ws'],
+    // Both names are needed. pusher-js gates WebSocket support on the 'ws' transport and,
+    // under forceTLS, connects through it over wss://. With only ['wss'] it never connects.
+    enabledTransports: ['ws', 'wss'],
     authorizer: (channel: { name: string }) => ({
       authorize: async (
         socketId: string,
