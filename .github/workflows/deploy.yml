@@ -1,0 +1,53 @@
+name: Deploy frontend (triggers full stack rebuild)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never cancel a running deploy: killing deploy.sh mid-build can leave the server half updated.
+concurrency:
+  group: deploy-ego-frontend
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          command_timeout: 40m
+          script: |
+            set -euo pipefail
+            # Concurrency groups do not cross repositories, so a server-side lock keeps the
+            # frontend and backend deploys from running deploy.sh at the same time.
+            exec 9>/tmp/ego-deploy.lock
+            flock 9
+            git -C /opt/delivery-frontend fetch --depth 1 origin main
+            git -C /opt/delivery-frontend reset --hard origin/main
+            cd /opt/delivery-system
+            git fetch --depth 1 origin main
+            git reset --hard origin/main
+            chmod +x deploy.sh
+            ./deploy.sh --no-pull
+            echo "Frontend deploy OK $(date -Is)"
