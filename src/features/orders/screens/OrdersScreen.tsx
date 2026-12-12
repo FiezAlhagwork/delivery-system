@@ -2,7 +2,6 @@
 
 import { ClipboardList, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { PageShell } from '@/components/layout/PageShell';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -38,7 +37,6 @@ const MODIFIED_OPTIONS = optionsFromLabels(MODIFIED_LABELS);
 
 export function OrdersScreen() {
   const url = useUrlParams();
-  const router = useRouter();
   const captainOptions = useCaptainOptions({ includeInactive: false });
 
   const status = STATUSES.find((s) => s === url.get('status')) ?? null;
@@ -122,15 +120,10 @@ export function OrdersScreen() {
                 </THead>
                 <TBody>
                   {list.data.map((order) => (
-                    <TR
-                      key={order.id}
-                      className="cursor-pointer"
-                      onClick={() => router.push(`/orders/${order.id}`)}
-                    >
+                    <TR key={order.id} href={`/orders/${order.id}`}>
                       <TD label="الرقم">
                         <Link
                           href={`/orders/${order.id}`}
-                          onClick={(e) => e.stopPropagation()}
                           className="font-bold tabular-nums underline-offset-4 hover:underline"
                         >
                           #{order.number}

@@ -80,7 +80,7 @@ export function CaptainsScreen() {
               </THead>
               <TBody>
                 {list.map((captain) => (
-                  <TR key={captain.id}>
+                  <TR key={captain.id} href={`/captains/${captain.id}`}>
                     <TD label="الكابتن">
                       <Link
                         href={`/captains/${captain.id}`}

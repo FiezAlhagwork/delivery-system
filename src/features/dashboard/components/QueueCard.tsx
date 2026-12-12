@@ -34,7 +34,7 @@ export function QueueCard({ queue, clock }: { queue: OrderListItem[]; clock: Ale
           </THead>
           <TBody>
             {queue.map((order) => (
-              <TR key={order.id}>
+              <TR key={order.id} href={`/orders/${order.id}`}>
                 <TD label="الرقم">
                   <Link href={`/orders/${order.id}`} className="font-bold text-foreground tabular-nums hover:underline">
                     {order.number}
