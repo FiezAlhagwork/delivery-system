@@ -6,9 +6,14 @@ import './invoice.css';
 const DEFAULT_OFFICE_NAME = 'E.GO Delivery';
 const DEFAULT_LOGO = '/brand/logo-dark.svg';
 
-/** The 80mm invoice, exactly as the server sends it (GET /orders/{id}/invoice). No item prices. */
+/**
+ * The 80mm invoice, exactly as the server sends it (GET /orders/{id}/invoice).
+ * Each line of the order text gets a blank price cell, and the items total and grand total are blank,
+ * for the captain to fill by hand while shopping. Nothing is computed here.
+ */
 export function Invoice({ invoice }: { invoice: InvoiceData }) {
   const { office } = invoice;
+  const lines = invoice.body.split(/\r?\n/).filter((line) => line.trim() !== '');
   return (
     <article className="invoice">
       <header className="invoice-head">
@@ -65,8 +70,22 @@ export function Invoice({ invoice }: { invoice: InvoiceData }) {
       </section>
 
       <section className="invoice-section">
-        <h3 className="invoice-section-title">الطلب</h3>
-        <p className="invoice-text">{invoice.body}</p>
+        <table className="invoice-items">
+          <thead>
+            <tr>
+              <th className="invoice-section-title">الطلب</th>
+              <th className="invoice-section-title invoice-item-price">السعر</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line, i) => (
+              <tr key={i}>
+                <td className="invoice-text">{line}</td>
+                <td className="invoice-item-price invoice-blank" />
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       {invoice.notes ? (
@@ -77,6 +96,10 @@ export function Invoice({ invoice }: { invoice: InvoiceData }) {
       ) : null}
 
       <div className="invoice-fee">
+        <div className="invoice-fee-row invoice-fee-blank-row">
+          <span>سعر الأغراض</span>
+          <span className="invoice-blank invoice-fee-blank" />
+        </div>
         <div className="invoice-fee-row">
           <span>الأجرة</span>
           <span className="invoice-fee-amount invoice-nowrap">{formatMoney(invoice.fee)} ل.س</span>
@@ -87,6 +110,10 @@ export function Invoice({ invoice }: { invoice: InvoiceData }) {
             <span className="invoice-nowrap">{formatMoney(invoice.fee_old_currency)} ل.س</span>
           </div>
         ) : null}
+        <div className="invoice-fee-row invoice-fee-blank-row">
+          <span>المجموع</span>
+          <span className="invoice-blank invoice-fee-blank" />
+        </div>
       </div>
 
       <footer className="invoice-foot">
