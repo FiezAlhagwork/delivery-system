@@ -1,8 +1,9 @@
 import { ORDER_STATUS_LABELS } from '@/components/ui/StatusBadge';
 import { ROLE_LABELS } from '@/config/navigation';
 import type { ActivityLog } from '@/lib/api/types';
-import { formatDateTime, formatMoney, formatWorkDay } from '@/lib/format';
+import { formatDateTime, formatMoney, formatPercent, formatWorkDay } from '@/lib/format';
 import { DELIVERY_METHOD_LABELS, PRINT_TYPE_LABELS } from '@/features/orders/labels';
+import { OFFICE_SHARE_MODE_LABELS } from '@/features/settings/labels';
 
 /** Technical keys that tell the reader nothing. */
 const HIDDEN_KEYS = new Set(['id', 'created_at', 'updated_at', 'client_uuid', 'is_modified', 'clerk_id']);
@@ -17,12 +18,16 @@ const MONEY_KEYS = new Set([
   'default_office_share',
 ]);
 
+/** Whole-percent fields (0–100). */
+const PERCENT_KEYS = new Set(['share_percent', 'office_share_percent']);
+
 /** Contract enums by field, shown with the same Arabic names as the rest of the app. */
 const ENUM_LABELS: Record<string, Record<string, string>> = {
   status: ORDER_STATUS_LABELS,
   delivery_method: DELIVERY_METHOD_LABELS,
   role: ROLE_LABELS,
   type: PRINT_TYPE_LABELS,
+  office_share_mode: OFFICE_SHARE_MODE_LABELS,
 };
 
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
@@ -38,6 +43,7 @@ function show(field: string, value: unknown, text: string | null): string {
   if (value === true) return 'نعم';
   if (value === false) return 'لا';
   if (typeof value === 'number' && MONEY_KEYS.has(field)) return formatMoney(value);
+  if (typeof value === 'number' && PERCENT_KEYS.has(field)) return formatPercent(value);
   if (typeof value === 'string') {
     const label = ENUM_LABELS[field]?.[value];
     if (label) return label;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { OfficeShareMode } from '@/lib/api/types';
 import { optionalText } from '@/lib/validation';
 
 const integer = (min: number, max: number, message: string) =>
@@ -17,6 +18,8 @@ export const settingsSchema = z
     office_phone: optionalText(30, 'الرقم 30 حرف كحد أقصى'),
     default_fee: money,
     default_office_share: money,
+    office_share_mode: z.enum(['fixed', 'percent'] satisfies OfficeShareMode[], { error: 'اختر طريقة الحصة' }),
+    office_share_percent: integer(0, 100, 'من 0 إلى 100'),
     max_open_orders_per_captain: integer(1, 5, 'من 1 إلى 5'),
     work_day_start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'وقت غير صحيح'),
     invoice_show_old_currency: z.boolean(),

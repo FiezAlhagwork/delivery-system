@@ -39,6 +39,8 @@ describe('settings', () => {
     office_phone: '',
     default_fee: 5000,
     default_office_share: 1000,
+    office_share_mode: 'percent',
+    office_share_percent: 10,
     max_open_orders_per_captain: 2,
     work_day_start: '06:00',
     invoice_show_old_currency: true,
@@ -49,6 +51,14 @@ describe('settings', () => {
 
   it('accepts the defaults', () => {
     expect(settingsSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it('limits the office share percent to 0–100 and needs a known mode', () => {
+    expect(settingsSchema.safeParse({ ...valid, office_share_percent: 101 }).error?.issues[0]?.message).toBe('من 0 إلى 100');
+    expect(settingsSchema.safeParse({ ...valid, office_share_percent: 0 }).success).toBe(true);
+    expect(settingsSchema.safeParse({ ...valid, office_share_mode: 'ratio' }).error?.issues[0]?.message).toBe(
+      'اختر طريقة الحصة',
+    );
   });
 
   it('limits open orders per captain to 1–5', () => {

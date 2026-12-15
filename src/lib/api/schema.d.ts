@@ -11,7 +11,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** فحص عمل الخادم */
+        /**
+         * فحص عمل الخادم
+         * @description عام بلا توكن، للمراقبة ولـ `deploy.sh`. يفحص فعليًا كل طلب: قاعدة البيانات (استعلام)، والكاش (كتابة وقراءة)،
+         *     والطابور (الاتصال بطابوري `default` و`realtime`). كلها سليمة = 200 و`checks` كلها `ok`.
+         *     أي خدمة معطّلة = 503 `SERVICE_UNAVAILABLE`، والرسالة تسمّيها، و`context.checks` فيه نتيجة كل فحص.
+         *     سبب العطل لا يُرسل (يُسجَّل في سجل الخادم فقط).
+         */
         get: operations["health"];
         put?: never;
         post?: never;
@@ -485,7 +491,8 @@ export interface paths {
          * @description §2.5، §4.4. للدورين. تُرسل الحقول المتغيّرة فقط مع `updated_at`. مسموح حتى يبلغ الطلب حالة نهائية،
          *     وبعدها `ORDER_FINAL` مع `context.status`. كل تعديل يُسجَّل قبل/بعد (updated).
          *     العنوان من عناوين زبون الطلب الظاهرة، ويُنسخ نصه على الطلب.
-         *     تغيير الأجرة يضع `fee_modified`، ولا يرفع الحصة تلقائيًا؛ أجرة أقل من الحصة = `SHARE_GREATER_THAN_FEE`،
+         *     تغيير الأجرة يضع `fee_modified`. الحصة الثابتة لا تتغيّر معه؛ أجرة أقل منها = `SHARE_GREATER_THAN_FEE`.
+         *     والحصة المأخوذة نسبةً (`share_percent` ليس null) تُحسب من جديد من الأجرة الجديدة، إلا إن عدّلها المدير يدويًا (`share_modified`)،
          *     والطلب المقفل بدفعة = `ORDER_LOCKED`.
          *     `meta.needs_reprint = true` إن كان الطلب مع كابتن وتغيّر ما على فاتورته (يبرز زر إعادة الطباعة/الإرسال).
          *     **`updated_at` (إجباري):** قيمة `updated_at` من آخر استجابة للطلب. إن تغيّر الطلب بعدها (تعديل أو إسناد أو
@@ -513,7 +520,7 @@ export interface paths {
         head?: never;
         /**
          * تعديل حصة المكتب على طلب بعينه
-         * @description للمدير وحده (§4.4). يضع `share_modified`. الحصة بين صفر والأجرة (`SHARE_GREATER_THAN_FEE`).
+         * @description للمدير وحده (§4.4). يضع `share_modified`، فلا تُحسب الحصة من النسبة بعدها عند تعديل الأجرة. الحصة بين صفر والأجرة (`SHARE_GREATER_THAN_FEE`).
          *     مسموح على الطلب «تم التوصيل» ما لم تُقفله دفعة (`ORDER_LOCKED`)، ومرفوض على الملغى (`ORDER_FINAL`).
          *     يُسجَّل (share_updated).
          *     **`updated_at` (إجباري):** قيمة `updated_at` من آخر استجابة للطلب. إن تغيّر الطلب بعدها (تعديل أو إسناد أو
@@ -997,6 +1004,7 @@ export interface paths {
          * @description كل حقل اختياري؛ يُغيَّر ما يُرسل فقط، والمفاتيح غير المعروفة تُتجاهل.
          *     تُسجَّل الحقول التي تغيّرت فعلًا (قبل/بعد) في سجل واحد، ولا سجل إن لم يتغيّر شيء.
          *     يسري على الطلبات الجديدة فقط (الأجرة والحصة مثبّتتان على كل طلب). تخفيض الحد الأقصى لا يمسّ الطلبات المسندة سابقًا.
+         *     حصة المكتب: `office_share_mode` يختار بين المبلغ الثابت `default_office_share` والنسبة `office_share_percent` من الأجرة (`OfficeShareMode`).
          */
         put: operations["updateSettings"];
         post?: never;
@@ -1287,14 +1295,21 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        HealthChecks: {
+            database: components["schemas"]["HealthCheckResult"];
+            cache: components["schemas"]["HealthCheckResult"];
+            queue: components["schemas"]["HealthCheckResult"];
+        };
+        /** @enum {string} */
+        HealthCheckResult: "ok" | "failed";
         /**
          * @description رمز ثابت تعتمد عليه الواجهة، ويحدد حالة HTTP: 422 لـ VALIDATION_FAILED، 401 لـ UNAUTHENTICATED،
          *     403 لـ FORBIDDEN وACCOUNT_NOT_AUTHORIZED وACCOUNT_INACTIVE، 404 لـ NOT_FOUND وCUSTOMER_NOT_FOUND،
-         *     405 لـ METHOD_NOT_ALLOWED، 429 لـ TOO_MANY_REQUESTS، 500 لـ SERVER_ERROR، و409 لكل رموز رفض العمل الباقية.
+         *     405 لـ METHOD_NOT_ALLOWED، 429 لـ TOO_MANY_REQUESTS، 500 لـ SERVER_ERROR، 503 لـ SERVICE_UNAVAILABLE (`/health`)، و409 لكل رموز رفض العمل الباقية.
          *     المصادقة عبر Clerk، لذلك أُزيلت INVALID_CREDENTIALS وACCOUNT_LOCKED وUSERNAME_TAKEN.
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "TOO_MANY_REQUESTS" | "SERVER_ERROR" | "ACCOUNT_NOT_AUTHORIZED" | "ACCOUNT_INACTIVE" | "CUSTOMER_NOT_FOUND" | "MOBILE_TAKEN" | "CAPTAIN_LIMIT_REACHED" | "CAPTAIN_BUSY_CONFIRM_REQUIRED" | "CAPTAIN_ABSENT" | "CAPTAIN_INACTIVE" | "CAPTAIN_HAS_OPEN_ORDER" | "CAPTAIN_ALREADY_ABSENT" | "CAPTAIN_NOT_ABSENT" | "CAPTAIN_MOBILE_TAKEN" | "INVALID_TRANSITION" | "ORDER_FINAL" | "ORDER_LOCKED" | "STALE_ORDER" | "ORDER_HAS_NO_CAPTAIN" | "SHARE_GREATER_THAN_FEE" | "CANCEL_REASON_INACTIVE" | "PAYMENT_EXCEEDS_BALANCE" | "NO_PAYMENT_TO_CANCEL" | "PAYMENT_NOT_LAST" | "LAST_ACTIVE_ADMIN" | "SELF_DEACTIVATION";
+        ErrorCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "TOO_MANY_REQUESTS" | "SERVER_ERROR" | "SERVICE_UNAVAILABLE" | "ACCOUNT_NOT_AUTHORIZED" | "ACCOUNT_INACTIVE" | "CUSTOMER_NOT_FOUND" | "MOBILE_TAKEN" | "CAPTAIN_LIMIT_REACHED" | "CAPTAIN_BUSY_CONFIRM_REQUIRED" | "CAPTAIN_ABSENT" | "CAPTAIN_INACTIVE" | "CAPTAIN_HAS_OPEN_ORDER" | "CAPTAIN_ALREADY_ABSENT" | "CAPTAIN_NOT_ABSENT" | "CAPTAIN_MOBILE_TAKEN" | "INVALID_TRANSITION" | "ORDER_FINAL" | "ORDER_LOCKED" | "STALE_ORDER" | "ORDER_HAS_NO_CAPTAIN" | "SHARE_GREATER_THAN_FEE" | "CANCEL_REASON_INACTIVE" | "PAYMENT_EXCEEDS_BALANCE" | "NO_PAYMENT_TO_CANCEL" | "PAYMENT_NOT_LAST" | "LAST_ACTIVE_ADMIN" | "SELF_DEACTIVATION";
         /**
          * @description admin = المدير، staff = الموظف
          * @enum {string}
@@ -1528,6 +1543,11 @@ export interface components {
             area: components["schemas"]["AreaRef"] | null;
             /** @description يُرسل لمن يملك `accounting.manage` (المدير) فقط ويُحذف للموظف (قرار، §4.2) */
             office_share?: components["schemas"]["Money"];
+            /**
+             * @description النسبة التي أُخذت بها حصة المكتب من الأجرة حين حُفظ الطلب؛ null لحصة ثابتة. للمدير فقط مثل `office_share`.
+             *     عند تعديل الأجرة تُحسب الحصة من جديد بهذه النسبة، إلا إن عدّل المدير الحصة يدويًا (`share_modified`).
+             */
+            share_percent?: number | null;
             /** @description محسوب في دفعة مقبوضة */
             is_locked: boolean;
             locked_by_payment_id: number | null;
@@ -1775,8 +1795,14 @@ export interface components {
             office_phone: string | null;
             office_logo_url: string | null;
             default_fee: components["schemas"]["Money"];
-            /** @description يبدأ بصفر */
+            /** @description يبدأ بصفر؛ يُستعمل حين `office_share_mode = fixed` */
             default_office_share: components["schemas"]["Money"];
+            office_share_mode: components["schemas"]["OfficeShareMode"];
+            /**
+             * @description نسبة حصة المكتب من الأجرة، يُستعمل حين `office_share_mode = percent`
+             * @default 10
+             */
+            office_share_percent: number;
             /** @default 2 */
             max_open_orders_per_captain: number;
             /** @default 06:00 */
@@ -1799,6 +1825,9 @@ export interface components {
             office_phone?: string | null;
             default_fee?: components["schemas"]["Money"];
             default_office_share?: components["schemas"]["Money"];
+            office_share_mode?: components["schemas"]["OfficeShareMode"];
+            /** @example 10 */
+            office_share_percent?: number;
             max_open_orders_per_captain?: number;
             /** @example 06:00 */
             work_day_start?: string;
@@ -1807,6 +1836,14 @@ export interface components {
             waiting_alert_minutes?: number;
             late_alert_minutes?: number;
         };
+        /**
+         * @description طريقة حساب حصة المكتب للطلبات الجديدة (للمدير):
+         *     fixed = مبلغ ثابت `default_office_share` على كل طلب؛
+         *     percent = `office_share_percent` من أجرة الطلب، مقرّبة لأقرب ليرة (10% من 2345 = 235).
+         *     تُحفظ النسبة مع الطلب (`share_percent`)، فتغيير الإعدادات لاحقًا لا يمسّ الطلبات الموجودة.
+         * @enum {string}
+         */
+        OfficeShareMode: "fixed" | "percent";
         PublicSettings: {
             office_name: string | null;
             /** @description رابط شعار المكتب للدورين؛ null = الشعار الافتراضي */
@@ -2112,7 +2149,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description الخادم يعمل */
+            /** @description الخادم وكل الخدمات تعمل */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2120,11 +2157,34 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            /** @example ok */
-                            status: string;
+                            /** @enum {string} */
+                            status: "ok";
                             server_time: components["schemas"]["DateTime"];
+                            checks: components["schemas"]["HealthChecks"];
                         };
                     };
+                };
+            };
+            /** @description خدمة أو أكثر لا تستجيب */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "message": "الخادم يعمل لكن هذه الخدمات لا تستجيب: قاعدة البيانات. أبلغ مسؤول السيرفر.",
+                     *       "code": "SERVICE_UNAVAILABLE",
+                     *       "context": {
+                     *         "checks": {
+                     *           "database": "failed",
+                     *           "cache": "ok",
+                     *           "queue": "ok"
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

@@ -161,6 +161,42 @@
   word-break: break-word;
 }
 
+/* Order lines, each with a blank price cell the captain fills by hand */
+.invoice-items {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.invoice-items th {
+  text-align: right;
+  padding-bottom: 0.5mm;
+}
+
+.invoice-items td {
+  height: 7mm;
+  padding: 0.8mm 0;
+  vertical-align: bottom;
+  word-break: break-word;
+}
+
+.invoice-items .invoice-item-price {
+  width: 20mm;
+}
+
+/* A gap between the text and its price cell, so the dotted line stands apart */
+.invoice-items tr > :first-child {
+  padding-inline-end: 2mm;
+}
+
+.invoice-items th.invoice-item-price {
+  text-align: center;
+}
+
+/* A blank to write on: dotted line only */
+.invoice-blank {
+  border-bottom: 1px dotted #000;
+}
+
 /* Fee box */
 .invoice-fee {
   margin-top: 2mm;
@@ -179,6 +215,17 @@
 
 .invoice-fee-amount {
   font-size: 19px;
+}
+
+.invoice-fee-blank-row {
+  align-items: flex-end;
+  min-height: 8mm;
+}
+
+.invoice-fee-blank {
+  display: block;
+  flex: 0 0 30mm;
+  height: 6mm;
 }
 
 .invoice-fee-old {
