@@ -38,6 +38,7 @@ export type UserUpdateInput = Schemas['UserUpdateInput'];
 export type Settings = Schemas['Settings'];
 export type SettingsInput = Schemas['SettingsInput'];
 export type PublicSettings = Schemas['PublicSettings'];
+export type OfficeShareMode = Schemas['OfficeShareMode'];
 export type CancelReason = Schemas['CancelReason'];
 export type CancelReasonInput = Schemas['CancelReasonInput'];
 export type AreaRef = Schemas['AreaRef'];

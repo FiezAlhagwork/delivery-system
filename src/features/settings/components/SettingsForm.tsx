@@ -9,6 +9,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { FormNumberInput } from '@/components/ui/FormNumberInput';
+import { Segmented } from '@/components/ui/Segmented';
 import { Switch } from '@/components/ui/Switch';
 import { TimePicker } from '@/components/ui/TimePicker';
 import { toast } from '@/components/ui/Toast';
@@ -16,6 +17,7 @@ import { handleFormError } from '@/lib/api/form-errors';
 import type { Settings, SettingsInput } from '@/lib/api/types';
 import { formatDateTime, formatMoney, formatOldCurrency } from '@/lib/format';
 import { useUpdateSettings } from '../hooks';
+import { OFFICE_SHARE_MODE_LABELS } from '../labels';
 import { settingsSchema, type SettingsFormInput, type SettingsFormOutput } from '../schemas';
 
 const toDefaults = (s: Settings): SettingsFormInput => ({
@@ -23,6 +25,8 @@ const toDefaults = (s: Settings): SettingsFormInput => ({
   office_phone: s.office_phone ?? '',
   default_fee: s.default_fee,
   default_office_share: s.default_office_share,
+  office_share_mode: s.office_share_mode,
+  office_share_percent: s.office_share_percent,
   max_open_orders_per_captain: s.max_open_orders_per_captain,
   work_day_start: s.work_day_start,
   invoice_show_old_currency: s.invoice_show_old_currency,
@@ -41,6 +45,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
   const { errors, dirtyFields, isDirty } = form.formState;
   const fee = useWatch({ control: form.control, name: 'default_fee' });
   const share = useWatch({ control: form.control, name: 'default_office_share' });
+  const shareMode = useWatch({ control: form.control, name: 'office_share_mode' });
 
   const submit = form.handleSubmit((values) => {
     const changed = Object.fromEntries(
@@ -71,6 +76,25 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       </Section>
 
       <Section title="الأجرة" description="تسري على الطلبات الجديدة فقط، وتُثبَّت على كل طلب.">
+        <div className="flex flex-col gap-2 sm:col-span-2">
+          <span className="text-sm font-semibold text-foreground">طريقة حساب حصة المكتب</span>
+          <Controller
+            control={form.control}
+            name="office_share_mode"
+            render={({ field }) => (
+              <Segmented
+                aria-label="طريقة حساب حصة المكتب"
+                value={field.value}
+                onChange={field.onChange}
+                className="sm:max-w-md"
+                options={[
+                  { value: 'fixed', label: OFFICE_SHARE_MODE_LABELS.fixed },
+                  { value: 'percent', label: OFFICE_SHARE_MODE_LABELS.percent },
+                ]}
+              />
+            )}
+          />
+        </div>
         <Field
           label="الأجرة الافتراضية (ل.س جديدة)"
           error={errors.default_fee?.message}
@@ -78,13 +102,23 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         >
           <FormNumberInput control={form.control} name="default_fee" step={10} min={0} />
         </Field>
-        <Field
-          label="حصة المكتب الافتراضية (ل.س جديدة)"
-          error={errors.default_office_share?.message}
-          description={Number.isFinite(share) ? formatMoney(share) : undefined}
-        >
-          <FormNumberInput control={form.control} name="default_office_share" step={10} min={0} />
-        </Field>
+        {shareMode === 'percent' ? (
+          <Field
+            label="نسبة حصة المكتب من الأجرة (%)"
+            error={errors.office_share_percent?.message}
+            description="تُحسب من أجرة كل طلب وتُقرَّب لأقرب ليرة. يعدّلها المدير على الطلب كمبلغ."
+          >
+            <FormNumberInput control={form.control} name="office_share_percent" step={1} min={0} max={100} />
+          </Field>
+        ) : (
+          <Field
+            label="حصة المكتب الافتراضية (ل.س جديدة)"
+            error={errors.default_office_share?.message}
+            description={Number.isFinite(share) ? formatMoney(share) : undefined}
+          >
+            <FormNumberInput control={form.control} name="default_office_share" step={10} min={0} />
+          </Field>
+        )}
       </Section>
 
       <Section title="التشغيل">

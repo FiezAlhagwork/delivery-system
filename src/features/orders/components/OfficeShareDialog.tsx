@@ -9,7 +9,7 @@ import { FormNumberInput } from '@/components/ui/FormNumberInput';
 import { toast } from '@/components/ui/Toast';
 import { handleFormError } from '@/lib/api/form-errors';
 import type { OrderDetail } from '@/lib/api/types';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, formatPercent } from '@/lib/format';
 import { useUpdateOfficeShare } from '../hooks';
 import { shareSchema, type ShareValues } from '../schemas';
 import { StaleBanner, staleBy } from './StaleBanner';
@@ -38,7 +38,11 @@ export function OfficeShareDialog({ order, open, onOpenChange }: Props) {
       open={open}
       onOpenChange={close}
       title={`حصة المكتب، الطلب #${order.number}`}
-      description={`الأجرة ${formatMoney(order.fee)}. الحصة من صفر حتى الأجرة.`}
+      description={
+        typeof order.share_percent === 'number' && !order.share_modified
+          ? `الأجرة ${formatMoney(order.fee)}. الحصة محسوبة بنسبة ${formatPercent(order.share_percent)} من الأجرة، وإذا عدّلتها يدوياً لا تُحسب من جديد عند تغيير الأجرة.`
+          : `الأجرة ${formatMoney(order.fee)}. الحصة من صفر حتى الأجرة.`
+      }
       size="sm"
       formId={formId}
       pending={update.isPending}

@@ -19,7 +19,7 @@ import { DetailState } from '@/components/layout/DetailState';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardBody, CardHeader, Skeleton } from '@/components/ui/Card';
 import type { OrderDetail } from '@/lib/api/types';
-import { formatDate, formatDateTime, formatMoney, formatOldCurrency, formatTime } from '@/lib/format';
+import { formatDate, formatDateTime, formatMoney, formatOldCurrency, formatPercent, formatTime } from '@/lib/format';
 import { OrderActions } from '../components/OrderActions';
 import { InvoiceActions } from '../invoice/InvoiceActions';
 import { OrderStatus } from '../components/OrderStatus';
@@ -203,6 +203,9 @@ function MoneyCard({ order }: { order: OrderDetail }) {
               <span className="font-bold tabular-nums">{formatMoney(order.office_share)}</span>
             </span>
           </div>
+        ) : null}
+        {order.office_share !== undefined && !order.share_modified && typeof order.share_percent === 'number' ? (
+          <p className="text-end text-xs text-muted">{formatPercent(order.share_percent)} من الأجرة</p>
         ) : null}
       </CardBody>
     </Card>
