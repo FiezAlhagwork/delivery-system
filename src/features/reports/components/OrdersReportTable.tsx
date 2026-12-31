@@ -12,6 +12,7 @@ export function OrdersReportTable({ report }: { report: OrdersReport }) {
           <TH>الكابتن</TH>
           <TH>الطلبات المسلّمة</TH>
           <TH>مجموع الأجور</TH>
+          <TH>الخصم</TH>
           <TH>حصة المكتب</TH>
         </tr>
       </THead>
@@ -25,6 +26,7 @@ export function OrdersReportTable({ report }: { report: OrdersReport }) {
             </TD>
             <TD label="الطلبات المسلّمة" className="tabular-nums">{row.orders_count}</TD>
             <TD label="مجموع الأجور" className="tabular-nums">{formatMoney(row.fees_total)}</TD>
+            <TD label="الخصم" className="tabular-nums">{formatMoney(row.discount_total)}</TD>
             <TD label="حصة المكتب" className="tabular-nums">{formatMoney(row.office_share_total)}</TD>
           </TR>
         ))}
@@ -34,6 +36,7 @@ export function OrdersReportTable({ report }: { report: OrdersReport }) {
           <TD className="@max-4xl:justify-start">المجموع</TD>
           <TD label="الطلبات المسلّمة" className="tabular-nums">{report.totals.orders_count}</TD>
           <TD label="مجموع الأجور" className="tabular-nums">{formatMoney(report.totals.fees_total)}</TD>
+          <TD label="الخصم" className="tabular-nums">{formatMoney(report.totals.discount_total)}</TD>
           <TD label="حصة المكتب" className="tabular-nums">{formatMoney(report.totals.office_share_total)}</TD>
         </TR>
       </TFoot>

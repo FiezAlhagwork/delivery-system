@@ -17,7 +17,7 @@ import { handleFormError } from '@/lib/api/form-errors';
 import type { Settings, SettingsInput } from '@/lib/api/types';
 import { formatDateTime, formatMoney, formatOldCurrency } from '@/lib/format';
 import { useUpdateSettings } from '../hooks';
-import { OFFICE_SHARE_MODE_LABELS } from '../labels';
+import { DISCOUNT_MODE_LABELS, OFFICE_SHARE_MODE_LABELS } from '../labels';
 import { settingsSchema, type SettingsFormInput, type SettingsFormOutput } from '../schemas';
 
 const toDefaults = (s: Settings): SettingsFormInput => ({
@@ -27,6 +27,9 @@ const toDefaults = (s: Settings): SettingsFormInput => ({
   default_office_share: s.default_office_share,
   office_share_mode: s.office_share_mode,
   office_share_percent: s.office_share_percent,
+  discount_mode: s.discount_mode,
+  discount_amount: s.discount_amount,
+  discount_percent: s.discount_percent,
   max_open_orders_per_captain: s.max_open_orders_per_captain,
   work_day_start: s.work_day_start,
   invoice_show_old_currency: s.invoice_show_old_currency,
@@ -46,6 +49,8 @@ export function SettingsForm({ settings }: { settings: Settings }) {
   const fee = useWatch({ control: form.control, name: 'default_fee' });
   const share = useWatch({ control: form.control, name: 'default_office_share' });
   const shareMode = useWatch({ control: form.control, name: 'office_share_mode' });
+  const discountMode = useWatch({ control: form.control, name: 'discount_mode' });
+  const discountAmount = useWatch({ control: form.control, name: 'discount_amount' });
 
   const submit = form.handleSubmit((values) => {
     const changed = Object.fromEntries(
@@ -53,6 +58,11 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         .filter((key) => dirtyFields[key])
         .map((key) => [key, values[key]]),
     ) as SettingsInput;
+    // The contract asks for the discount mode and its value together.
+    if (dirtyFields.discount_mode) {
+      if (values.discount_mode === 'fixed') changed.discount_amount = values.discount_amount;
+      if (values.discount_mode === 'percent') changed.discount_percent = values.discount_percent;
+    }
     if (Object.keys(changed).length === 0) return;
 
     update.mutate(changed, {
@@ -104,9 +114,9 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         </Field>
         {shareMode === 'percent' ? (
           <Field
-            label="نسبة حصة المكتب من الأجرة (%)"
+            label="نسبة حصة المكتب من المطلوب (%)"
             error={errors.office_share_percent?.message}
-            description="تُحسب من أجرة كل طلب وتُقرَّب لأقرب ليرة. يعدّلها المدير على الطلب كمبلغ."
+            description="تُحسب من المطلوب (الأجرة بعد الخصم) وتُقرَّب لأقرب ليرة. يعدّلها المدير على الطلب كمبلغ."
           >
             <FormNumberInput control={form.control} name="office_share_percent" step={1} min={0} max={100} />
           </Field>
@@ -119,6 +129,47 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             <FormNumberInput control={form.control} name="default_office_share" step={10} min={0} />
           </Field>
         )}
+      </Section>
+
+      <Section title="الخصم" description="خصم حقيقي على أجرة كل طلب جديد حتى تعيده إلى «بلا خصم». يُطبع على الفاتورة، وحصة المكتب تُحسب بعده.">
+        <div className="flex flex-col gap-2 sm:col-span-2">
+          <span className="text-sm font-semibold text-foreground">نوع الخصم</span>
+          <Controller
+            control={form.control}
+            name="discount_mode"
+            render={({ field }) => (
+              <Segmented
+                aria-label="نوع الخصم"
+                value={field.value}
+                onChange={field.onChange}
+                className="grid-cols-3 sm:max-w-xl"
+                options={[
+                  { value: 'none', label: DISCOUNT_MODE_LABELS.none },
+                  { value: 'fixed', label: DISCOUNT_MODE_LABELS.fixed },
+                  { value: 'percent', label: DISCOUNT_MODE_LABELS.percent },
+                ]}
+              />
+            )}
+          />
+        </div>
+        {discountMode === 'fixed' ? (
+          <Field
+            label="مبلغ الخصم (ل.س جديدة)"
+            error={errors.discount_amount?.message}
+            description={Number.isFinite(discountAmount) ? `${formatMoney(discountAmount)} · لا يتجاوز أجرة الطلب` : undefined}
+          >
+            <FormNumberInput control={form.control} name="discount_amount" step={10} min={0} />
+          </Field>
+        ) : null}
+        {discountMode === 'percent' ? (
+          <Field
+            label="نسبة الخصم من الأجرة (%)"
+            error={errors.discount_percent?.message}
+            description="تُحسب من أجرة كل طلب وتُقرَّب لأقرب ليرة."
+          >
+            <FormNumberInput control={form.control} name="discount_percent" step={1} min={0} max={100} />
+          </Field>
+        ) : null}
       </Section>
 
       <Section title="التشغيل">

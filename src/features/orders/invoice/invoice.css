@@ -228,6 +228,12 @@
   height: 6mm;
 }
 
+/* Fee and discount above the amount due: plain weight, so the amount due stands out */
+.invoice-fee-before {
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .invoice-fee-old {
   font-size: 12px;
   font-weight: 400;

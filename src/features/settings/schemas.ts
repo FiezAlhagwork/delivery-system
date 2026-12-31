@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { OfficeShareMode } from '@/lib/api/types';
+import type { DiscountMode, OfficeShareMode } from '@/lib/api/types';
 import { optionalText } from '@/lib/validation';
 
 const integer = (min: number, max: number, message: string) =>
@@ -20,6 +20,9 @@ export const settingsSchema = z
     default_office_share: money,
     office_share_mode: z.enum(['fixed', 'percent'] satisfies OfficeShareMode[], { error: 'اختر طريقة الحصة' }),
     office_share_percent: integer(0, 100, 'من 0 إلى 100'),
+    discount_mode: z.enum(['none', 'fixed', 'percent'] satisfies DiscountMode[], { error: 'اختر نوع الخصم' }),
+    discount_amount: money,
+    discount_percent: integer(0, 100, 'من 0 إلى 100'),
     max_open_orders_per_captain: integer(1, 5, 'من 1 إلى 5'),
     work_day_start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'وقت غير صحيح'),
     invoice_show_old_currency: z.boolean(),

@@ -29,7 +29,7 @@ function kpis(now: StatsOrders, before: StatsOrders): Kpi[] {
       upIsBad: true,
       note: `${formatMoney(now.cancelled)} ملغى`,
     },
-    { label: 'مجموع الأجور', value: formatMoney(now.fees_total), change: rel('fees_total'), unit: '%' },
+    { label: 'مجموع الأجور', value: formatMoney(now.fees_total), change: rel('fees_total'), unit: '%', note: `قبل الخصم · الخصم ${formatMoney(now.discount_total)}` },
     { label: 'حصة المكتب', value: formatMoney(now.office_share_total), change: rel('office_share_total'), unit: '%' },
     { label: 'متوسط الأجرة', value: formatMoney(now.avg_fee), change: rel('avg_fee'), unit: '%' },
     { label: 'متوسط الانتظار', value: formatMinutes(now.avg_wait_minutes), change: rel('avg_wait_minutes'), unit: '%', upIsBad: true, note: 'من الإنشاء حتى الإسناد' },

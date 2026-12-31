@@ -100,16 +100,41 @@ export function Invoice({ invoice }: { invoice: InvoiceData }) {
           <span>سعر الأغراض</span>
           <span className="invoice-blank invoice-fee-blank" />
         </div>
-        <div className="invoice-fee-row">
-          <span>الأجرة</span>
-          <span className="invoice-fee-amount invoice-nowrap">{formatMoney(invoice.fee)} ل.س</span>
-        </div>
-        {invoice.fee_old_currency !== null ? (
-          <div className="invoice-fee-row invoice-fee-old">
-            <span>بالعملة القديمة</span>
-            <span className="invoice-nowrap">{formatMoney(invoice.fee_old_currency)} ل.س</span>
-          </div>
-        ) : null}
+        {invoice.discount > 0 ? (
+          <>
+            <div className="invoice-fee-row invoice-fee-before">
+              <span>الأجرة</span>
+              <span className="invoice-nowrap">{formatMoney(invoice.fee)} ل.س</span>
+            </div>
+            <div className="invoice-fee-row invoice-fee-before">
+              <span>الخصم</span>
+              <span className="invoice-nowrap">- {formatMoney(invoice.discount)} ل.س</span>
+            </div>
+            <div className="invoice-fee-row">
+              <span>المطلوب</span>
+              <span className="invoice-fee-amount invoice-nowrap">{formatMoney(invoice.amount_due)} ل.س</span>
+            </div>
+            {invoice.amount_due_old_currency !== null ? (
+              <div className="invoice-fee-row invoice-fee-old">
+                <span>بالعملة القديمة</span>
+                <span className="invoice-nowrap">{formatMoney(invoice.amount_due_old_currency)} ل.س</span>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <div className="invoice-fee-row">
+              <span>الأجرة</span>
+              <span className="invoice-fee-amount invoice-nowrap">{formatMoney(invoice.fee)} ل.س</span>
+            </div>
+            {invoice.fee_old_currency !== null ? (
+              <div className="invoice-fee-row invoice-fee-old">
+                <span>بالعملة القديمة</span>
+                <span className="invoice-nowrap">{formatMoney(invoice.fee_old_currency)} ل.س</span>
+              </div>
+            ) : null}
+          </>
+        )}
         <div className="invoice-fee-row invoice-fee-blank-row">
           <span>المجموع</span>
           <span className="invoice-blank invoice-fee-blank" />
