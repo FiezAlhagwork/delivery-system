@@ -40,8 +40,8 @@ export function OfficeShareDialog({ order, open, onOpenChange }: Props) {
       title={`حصة المكتب، الطلب #${order.number}`}
       description={
         typeof order.share_percent === 'number' && !order.share_modified
-          ? `الأجرة ${formatMoney(order.fee)}. الحصة محسوبة بنسبة ${formatPercent(order.share_percent)} من الأجرة، وإذا عدّلتها يدوياً لا تُحسب من جديد عند تغيير الأجرة.`
-          : `الأجرة ${formatMoney(order.fee)}. الحصة من صفر حتى الأجرة.`
+          ? `المطلوب ${formatMoney(order.amount_due)}. الحصة محسوبة بنسبة ${formatPercent(order.share_percent)} من المطلوب، وإذا عدّلتها يدوياً لا تُحسب من جديد عند تغيير الأجرة.`
+          : `المطلوب ${formatMoney(order.amount_due)}. الحصة من صفر حتى المطلوب.`
       }
       size="sm"
       formId={formId}

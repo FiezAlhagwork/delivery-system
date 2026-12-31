@@ -195,6 +195,20 @@ function MoneyCard({ order }: { order: OrderDetail }) {
           </span>
         </div>
         <p className="text-end text-xs text-muted tabular-nums">بالقديمة {formatOldCurrency(order.fee)}</p>
+        {order.discount > 0 ? (
+          <>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-sm text-muted">
+                الخصم{order.discount_percent !== null ? ` (${formatPercent(order.discount_percent)})` : ''}
+              </span>
+              <span className="font-semibold tabular-nums">- {formatMoney(order.discount)}</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-sm font-semibold text-foreground">المطلوب</span>
+              <span className="text-lg font-bold tabular-nums">{formatMoney(order.amount_due)}</span>
+            </div>
+          </>
+        ) : null}
         {order.office_share !== undefined ? (
           <div className="flex items-baseline justify-between gap-2 border-t border-border pt-3">
             <span className="text-sm text-muted">حصة المكتب</span>
@@ -205,7 +219,7 @@ function MoneyCard({ order }: { order: OrderDetail }) {
           </div>
         ) : null}
         {order.office_share !== undefined && !order.share_modified && typeof order.share_percent === 'number' ? (
-          <p className="text-end text-xs text-muted">{formatPercent(order.share_percent)} من الأجرة</p>
+          <p className="text-end text-xs text-muted">{formatPercent(order.share_percent)} من المطلوب</p>
         ) : null}
       </CardBody>
     </Card>

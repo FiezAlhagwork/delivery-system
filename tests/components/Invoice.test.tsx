@@ -14,6 +14,9 @@ const invoice: InvoiceData = {
   notes: null,
   fee: 200,
   fee_old_currency: null,
+  discount: 0,
+  amount_due: 200,
+  amount_due_old_currency: null,
   captain_name: 'فايز',
   is_duplicate: false,
   whatsapp_url: 'https://wa.me/963944123456',
@@ -39,4 +42,16 @@ it('prints the fee, with blank items total and grand total for the captain', () 
     expect(within(box).getByText(label).nextElementSibling).toBeEmptyDOMElement();
   }
   expect(screen.queryByText('نسخة مكررة')).not.toBeInTheDocument();
+  expect(within(box).queryByText('الخصم')).not.toBeInTheDocument();
+});
+
+it('prints the fee, the discount and the amount due from the server', () => {
+  const { container } = render(
+    <Invoice invoice={{ ...invoice, fee: 250, discount: 50, amount_due: 200, fee_old_currency: 25000, amount_due_old_currency: 20000 }} />,
+  );
+  const box = container.querySelector('.invoice-fee') as HTMLElement;
+  expect(within(box).getByText('الأجرة').nextElementSibling).toHaveTextContent('250 ل.س');
+  expect(within(box).getByText('الخصم').nextElementSibling).toHaveTextContent('- 50 ل.س');
+  expect(within(box).getByText('المطلوب').nextElementSibling).toHaveTextContent('200 ل.س');
+  expect(within(box).getByText('بالعملة القديمة').nextElementSibling).toHaveTextContent('20,000 ل.س');
 });

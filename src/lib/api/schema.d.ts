@@ -14,9 +14,11 @@ export interface paths {
         /**
          * فحص عمل الخادم
          * @description عام بلا توكن، للمراقبة ولـ `deploy.sh`. يفحص فعليًا كل طلب: قاعدة البيانات (استعلام)، والكاش (كتابة وقراءة)،
-         *     والطابور (الاتصال بطابوري `default` و`realtime`). كلها سليمة = 200 و`checks` كلها `ok`.
+         *     والطابور (الاتصال، وأن worker نفّذ مهمة على كل من `default` و`realtime` خلال آخر 5 دقائق). كلها سليمة = 200 و`checks` كلها `ok`.
          *     أي خدمة معطّلة = 503 `SERVICE_UNAVAILABLE`، والرسالة تسمّيها، و`context.checks` فيه نتيجة كل فحص.
          *     سبب العطل لا يُرسل (يُسجَّل في سجل الخادم فقط).
+         *     `checks.disk` أرقام للمراقبة فقط: قرص ممتلئ لا يغيّر `status` ولا رمز HTTP، ويُحذف الحقل إن تعذّرت قراءة القرص.
+         *     بلا حد للطلبات، و`Cache-Control: no-store` في 200 و503.
          */
         get: operations["health"];
         put?: never;
@@ -446,8 +448,10 @@ export interface paths {
          *     والطلب المرفوض لا يستهلك رقمًا (لا فجوات).
          *     العنوان يجب أن يكون عنوانًا ظاهرًا لهذا الزبون، ويصعد لأعلى عناوينه (`last_used_at`).
          *     طريقة التسليم الافتراضية: `print` بلا كابتن أو لكابتن متاح، و`whatsapp` لكابتن مشغول؛ ويغيّرها الموظف.
-         *     حصة المكتب الافتراضية أكبر من الأجرة = 409 `SHARE_GREATER_THAN_FEE`.
-         *     الأجرة وحصة المكتب تُثبَّتان على الطلب لحظة إنشائه، ويُحفظ نسخة من اسم الزبون ونص العنوان.
+         *     **الخصم:** يُحسب من إعدادات الخصم (`discount_mode`) على الأجرة: `amount_due = fee - discount`، والخصم الثابت لا يتجاوز الأجرة
+         *     (فأقل `amount_due` صفر). حصة المكتب تُحسب من `amount_due` لا من الأجرة (10% من 200 = 20).
+         *     حصة المكتب الافتراضية أكبر من `amount_due` = 409 `SHARE_GREATER_THAN_FEE` مع `context.fee` و`discount` و`amount_due` و`office_share`.
+         *     الأجرة والخصم وحصة المكتب تُثبَّت على الطلب لحظة إنشائه (تغيير الإعدادات بعدها لا يمسّه)، ويُحفظ نسخة من اسم الزبون ونص العنوان.
          *     - بلا `captain_id`: الحالة `NEW` (قائمة الانتظار).
          *     - مع `captain_id`: يمر بالإسناد الذري نفسه (انظر `/orders/{order}/assign`)؛ إن رُفض الإسناد
          *       لا يُحفظ الطلب ويعيد الخطأ، فيبقى النموذج مفتوحًا أمام الموظف دون أن يضيع شيء.
@@ -491,8 +495,9 @@ export interface paths {
          * @description §2.5، §4.4. للدورين. تُرسل الحقول المتغيّرة فقط مع `updated_at`. مسموح حتى يبلغ الطلب حالة نهائية،
          *     وبعدها `ORDER_FINAL` مع `context.status`. كل تعديل يُسجَّل قبل/بعد (updated).
          *     العنوان من عناوين زبون الطلب الظاهرة، ويُنسخ نصه على الطلب.
-         *     تغيير الأجرة يضع `fee_modified`. الحصة الثابتة لا تتغيّر معه؛ أجرة أقل منها = `SHARE_GREATER_THAN_FEE`.
-         *     والحصة المأخوذة نسبةً (`share_percent` ليس null) تُحسب من جديد من الأجرة الجديدة، إلا إن عدّلها المدير يدويًا (`share_modified`)،
+         *     تغيير الأجرة يضع `fee_modified`. معه يُحسب الخصم بالنسبة (`discount_percent` ليس null) من جديد من الأجرة الجديدة،
+         *     والخصم الثابت يبقى كما هو (ولا يتجاوز الأجرة الجديدة). ثم تُحسب الحصة المأخوذة نسبةً (`share_percent` ليس null) من `amount_due` الجديد،
+         *     إلا إن عدّلها المدير يدويًا (`share_modified`). الحصة الثابتة لا تتغيّر؛ `amount_due` أقل منها = `SHARE_GREATER_THAN_FEE`.
          *     والطلب المقفل بدفعة = `ORDER_LOCKED`.
          *     `meta.needs_reprint = true` إن كان الطلب مع كابتن وتغيّر ما على فاتورته (يبرز زر إعادة الطباعة/الإرسال).
          *     **`updated_at` (إجباري):** قيمة `updated_at` من آخر استجابة للطلب. إن تغيّر الطلب بعدها (تعديل أو إسناد أو
@@ -520,7 +525,7 @@ export interface paths {
         head?: never;
         /**
          * تعديل حصة المكتب على طلب بعينه
-         * @description للمدير وحده (§4.4). يضع `share_modified`، فلا تُحسب الحصة من النسبة بعدها عند تعديل الأجرة. الحصة بين صفر والأجرة (`SHARE_GREATER_THAN_FEE`).
+         * @description للمدير وحده (§4.4). يضع `share_modified`، فلا تُحسب الحصة من النسبة بعدها عند تعديل الأجرة. الحصة بين صفر و`amount_due` (الأجرة بعد الخصم)، وأكبر منه = `SHARE_GREATER_THAN_FEE`.
          *     مسموح على الطلب «تم التوصيل» ما لم تُقفله دفعة (`ORDER_LOCKED`)، ومرفوض على الملغى (`ORDER_FINAL`).
          *     يُسجَّل (share_updated).
          *     **`updated_at` (إجباري):** قيمة `updated_at` من آخر استجابة للطلب. إن تغيّر الطلب بعدها (تعديل أو إسناد أو
@@ -1003,8 +1008,10 @@ export interface paths {
          * تعديل الإعدادات
          * @description كل حقل اختياري؛ يُغيَّر ما يُرسل فقط، والمفاتيح غير المعروفة تُتجاهل.
          *     تُسجَّل الحقول التي تغيّرت فعلًا (قبل/بعد) في سجل واحد، ولا سجل إن لم يتغيّر شيء.
-         *     يسري على الطلبات الجديدة فقط (الأجرة والحصة مثبّتتان على كل طلب). تخفيض الحد الأقصى لا يمسّ الطلبات المسندة سابقًا.
-         *     حصة المكتب: `office_share_mode` يختار بين المبلغ الثابت `default_office_share` والنسبة `office_share_percent` من الأجرة (`OfficeShareMode`).
+         *     يسري على الطلبات الجديدة فقط (الأجرة والخصم والحصة مثبّتة على كل طلب). تخفيض الحد الأقصى لا يمسّ الطلبات المسندة سابقًا.
+         *     حصة المكتب: `office_share_mode` يختار بين المبلغ الثابت `default_office_share` والنسبة `office_share_percent` من المطلوب (`OfficeShareMode`).
+         *     الخصم: `discount_mode` (`none` / `fixed` / `percent`) مع `discount_amount` أو `discount_percent` (`DiscountMode`).
+         *     **للواجهة:** قسم «الخصم» فيه اختيار (بلا / مبلغ / نسبة) والحقل المناسب، ويُرسل الحقلان معًا عادةً (`discount_mode` مع قيمته).
          */
         put: operations["updateSettings"];
         post?: never;
@@ -1300,6 +1307,21 @@ export interface components {
             cache: components["schemas"]["HealthCheckResult"];
             queue: components["schemas"]["HealthCheckResult"];
         };
+        /** @description استعمال قرص الخادم، مقرّبًا لخانة عشرية واحدة */
+        DiskUsage: {
+            /** @example 72.4 */
+            used_percent: number;
+            /**
+             * @description GiB
+             * @example 27.6
+             */
+            free_gb: number;
+            /**
+             * @description GiB
+             * @example 100
+             */
+            total_gb: number;
+        };
         /** @enum {string} */
         HealthCheckResult: "ok" | "failed";
         /**
@@ -1495,7 +1517,14 @@ export interface components {
             /** @description النسخة المحفوظة لحظة الإنشاء */
             address_text: string;
             body_excerpt: string;
+            /** @description الأجرة قبل الخصم */
             fee: components["schemas"]["Money"];
+            /** @description الخصم المحفوظ على الطلب لحظة إنشائه (من إعدادات الخصم)؛ صفر بلا خصم. تعرضه الواجهة كما هو ولا تحسبه. */
+            discount: components["schemas"]["Money"];
+            /** @description النسبة التي أُخذ بها الخصم من الأجرة؛ null لخصم ثابت أو بلا خصم. عند تعديل الأجرة يُحسب الخصم من جديد بها. */
+            discount_percent: number | null;
+            /** @description المطلوب من الزبون = الأجرة - الخصم، يحسبه الخادم (لا يقل عن صفر). منه تُحسب حصة المكتب. */
+            amount_due: components["schemas"]["Money"];
             fee_modified: boolean;
             share_modified: boolean;
             captain: components["schemas"]["CaptainRef"] | null;
@@ -1544,7 +1573,7 @@ export interface components {
             /** @description يُرسل لمن يملك `accounting.manage` (المدير) فقط ويُحذف للموظف (قرار، §4.2) */
             office_share?: components["schemas"]["Money"];
             /**
-             * @description النسبة التي أُخذت بها حصة المكتب من الأجرة حين حُفظ الطلب؛ null لحصة ثابتة. للمدير فقط مثل `office_share`.
+             * @description النسبة التي أُخذت بها حصة المكتب من `amount_due` (الأجرة بعد الخصم) حين حُفظ الطلب؛ null لحصة ثابتة. للمدير فقط مثل `office_share`.
              *     عند تعديل الأجرة تُحسب الحصة من جديد بهذه النسبة، إلا إن عدّل المدير الحصة يدويًا (`share_modified`).
              */
             share_percent?: number | null;
@@ -1655,6 +1684,15 @@ export interface components {
              * @example 15000
              */
             fee_old_currency: number | null;
+            /** @description صفر بلا خصم. الفاتورة تطبع: الأجرة، ثم الخصم بإشارة ناقص (إن لم يكن صفرًا)، ثم المطلوب بخط عريض. */
+            discount: components["schemas"]["Money"];
+            /** @description المطلوب من الزبون = الأجرة - الخصم، من الخادم */
+            amount_due: components["schemas"]["Money"];
+            /**
+             * @description المطلوب بالقديمة (× 100) فقط إن كان `invoice_show_old_currency` مفعّلًا، مثل `fee_old_currency`
+             * @example 12000
+             */
+            amount_due_old_currency: number | null;
             captain_name: string;
             /** @description تُطبع عبارة «نسخة مكررة» */
             is_duplicate: boolean;
@@ -1703,7 +1741,11 @@ export interface components {
             open: number;
             /** @description نسبة الملغاة من الكل، مئوية صحيحة */
             cancel_rate: number;
+            /** @description مجموع الأجور قبل الخصم */
             fees_total: components["schemas"]["Money"];
+            /** @description مجموع الخصم */
+            discount_total: components["schemas"]["Money"];
+            /** @description مجموع حصة المكتب (محسوبة بعد الخصم) */
             office_share_total: components["schemas"]["Money"];
             avg_fee: components["schemas"]["Money"];
             /** @description متوسط الانتظار من إنشاء الطلب حتى إسناده (آخر إسناد)، بالدقائق */
@@ -1782,12 +1824,17 @@ export interface components {
             captain: components["schemas"]["CaptainRef"];
             /** @description الطلبات «تم التوصيل» في الفترة */
             orders_count: number;
+            /** @description مجموع الأجور قبل الخصم */
             fees_total: components["schemas"]["Money"];
+            /** @description مجموع الخصم */
+            discount_total: components["schemas"]["Money"];
+            /** @description محسوبة بعد الخصم */
             office_share_total: components["schemas"]["Money"];
         };
         OrdersReportTotals: {
             orders_count: number;
             fees_total: components["schemas"]["Money"];
+            discount_total: components["schemas"]["Money"];
             office_share_total: components["schemas"]["Money"];
         };
         Settings: {
@@ -1799,10 +1846,18 @@ export interface components {
             default_office_share: components["schemas"]["Money"];
             office_share_mode: components["schemas"]["OfficeShareMode"];
             /**
-             * @description نسبة حصة المكتب من الأجرة، يُستعمل حين `office_share_mode = percent`
+             * @description نسبة حصة المكتب من المطلوب (الأجرة بعد الخصم)، يُستعمل حين `office_share_mode = percent`
              * @default 10
              */
             office_share_percent: number;
+            discount_mode: components["schemas"]["DiscountMode"];
+            /** @description مبلغ الخصم الثابت، يُستعمل حين `discount_mode = fixed` */
+            discount_amount: components["schemas"]["Money"];
+            /**
+             * @description نسبة الخصم من الأجرة، يُستعمل حين `discount_mode = percent`
+             * @default 0
+             */
+            discount_percent: number;
             /** @default 2 */
             max_open_orders_per_captain: number;
             /** @default 06:00 */
@@ -1828,6 +1883,10 @@ export interface components {
             office_share_mode?: components["schemas"]["OfficeShareMode"];
             /** @example 10 */
             office_share_percent?: number;
+            discount_mode?: components["schemas"]["DiscountMode"];
+            discount_amount?: components["schemas"]["Money"];
+            /** @example 20 */
+            discount_percent?: number;
             max_open_orders_per_captain?: number;
             /** @example 06:00 */
             work_day_start?: string;
@@ -1837,9 +1896,19 @@ export interface components {
             late_alert_minutes?: number;
         };
         /**
+         * @description الخصم العام على الطلبات الجديدة (للمدير)، يبقى ساريًا حتى يُعاد إلى `none`:
+         *     none = بلا خصم (الافتراضي)؛
+         *     fixed = مبلغ ثابت `discount_amount` من أجرة كل طلب، ولا يتجاوز الأجرة (فالمطلوب لا يقل عن صفر)؛
+         *     percent = `discount_percent` من أجرة الطلب، مقرّبة لأقرب ليرة (10% من 2345 = 235).
+         *     الخصم حقيقي: ينقص مما يدفعه الزبون (`amount_due`)، وحصة المكتب تُحسب من `amount_due`، فيتحمّله المكتب والكابتن معًا.
+         *     يُحفظ الخصم ونسبته على الطلب لحظة إنشائه، فتغيير الإعدادات لاحقًا لا يمسّ الطلبات الموجودة.
+         * @enum {string}
+         */
+        DiscountMode: "none" | "fixed" | "percent";
+        /**
          * @description طريقة حساب حصة المكتب للطلبات الجديدة (للمدير):
          *     fixed = مبلغ ثابت `default_office_share` على كل طلب؛
-         *     percent = `office_share_percent` من أجرة الطلب، مقرّبة لأقرب ليرة (10% من 2345 = 235).
+         *     percent = `office_share_percent` من `amount_due` (الأجرة بعد الخصم)، مقرّبة لأقرب ليرة (10% من 2345 = 235).
          *     تُحفظ النسبة مع الطلب (`share_percent`)، فتغيير الإعدادات لاحقًا لا يمسّ الطلبات الموجودة.
          * @enum {string}
          */
@@ -2160,7 +2229,9 @@ export interface operations {
                             /** @enum {string} */
                             status: "ok";
                             server_time: components["schemas"]["DateTime"];
-                            checks: components["schemas"]["HealthChecks"];
+                            checks: components["schemas"]["HealthChecks"] & {
+                                disk?: components["schemas"]["DiskUsage"];
+                            };
                         };
                     };
                 };

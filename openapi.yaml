@@ -98,9 +98,11 @@ paths:
       summary: فحص عمل الخادم
       description: |
         عام بلا توكن، للمراقبة ولـ `deploy.sh`. يفحص فعليًا كل طلب: قاعدة البيانات (استعلام)، والكاش (كتابة وقراءة)،
-        والطابور (الاتصال بطابوري `default` و`realtime`). كلها سليمة = 200 و`checks` كلها `ok`.
+        والطابور (الاتصال، وأن worker نفّذ مهمة على كل من `default` و`realtime` خلال آخر 5 دقائق). كلها سليمة = 200 و`checks` كلها `ok`.
         أي خدمة معطّلة = 503 `SERVICE_UNAVAILABLE`، والرسالة تسمّيها، و`context.checks` فيه نتيجة كل فحص.
         سبب العطل لا يُرسل (يُسجَّل في سجل الخادم فقط).
+        `checks.disk` أرقام للمراقبة فقط: قرص ممتلئ لا يغيّر `status` ولا رمز HTTP، ويُحذف الحقل إن تعذّرت قراءة القرص.
+        بلا حد للطلبات، و`Cache-Control: no-store` في 200 و503.
       operationId: health
       security: []
       responses:
@@ -118,7 +120,12 @@ paths:
                     properties:
                       status: { type: string, enum: [ok] }
                       server_time: { $ref: '#/components/schemas/DateTime' }
-                      checks: { $ref: '#/components/schemas/HealthChecks' }
+                      checks:
+                        allOf:
+                          - $ref: '#/components/schemas/HealthChecks'
+                          - type: object
+                            properties:
+                              disk: { $ref: '#/components/schemas/DiskUsage' }
         '503':
           description: خدمة أو أكثر لا تستجيب
           content:
@@ -789,8 +796,10 @@ paths:
         والطلب المرفوض لا يستهلك رقمًا (لا فجوات).
         العنوان يجب أن يكون عنوانًا ظاهرًا لهذا الزبون، ويصعد لأعلى عناوينه (`last_used_at`).
         طريقة التسليم الافتراضية: `print` بلا كابتن أو لكابتن متاح، و`whatsapp` لكابتن مشغول؛ ويغيّرها الموظف.
-        حصة المكتب الافتراضية أكبر من الأجرة = 409 `SHARE_GREATER_THAN_FEE`.
-        الأجرة وحصة المكتب تُثبَّتان على الطلب لحظة إنشائه، ويُحفظ نسخة من اسم الزبون ونص العنوان.
+        **الخصم:** يُحسب من إعدادات الخصم (`discount_mode`) على الأجرة: `amount_due = fee - discount`، والخصم الثابت لا يتجاوز الأجرة
+        (فأقل `amount_due` صفر). حصة المكتب تُحسب من `amount_due` لا من الأجرة (10% من 200 = 20).
+        حصة المكتب الافتراضية أكبر من `amount_due` = 409 `SHARE_GREATER_THAN_FEE` مع `context.fee` و`discount` و`amount_due` و`office_share`.
+        الأجرة والخصم وحصة المكتب تُثبَّت على الطلب لحظة إنشائه (تغيير الإعدادات بعدها لا يمسّه)، ويُحفظ نسخة من اسم الزبون ونص العنوان.
         - بلا `captain_id`: الحالة `NEW` (قائمة الانتظار).
         - مع `captain_id`: يمر بالإسناد الذري نفسه (انظر `/orders/{order}/assign`)؛ إن رُفض الإسناد
           لا يُحفظ الطلب ويعيد الخطأ، فيبقى النموذج مفتوحًا أمام الموظف دون أن يضيع شيء.
@@ -857,8 +866,9 @@ paths:
         §2.5، §4.4. للدورين. تُرسل الحقول المتغيّرة فقط مع `updated_at`. مسموح حتى يبلغ الطلب حالة نهائية،
         وبعدها `ORDER_FINAL` مع `context.status`. كل تعديل يُسجَّل قبل/بعد (updated).
         العنوان من عناوين زبون الطلب الظاهرة، ويُنسخ نصه على الطلب.
-        تغيير الأجرة يضع `fee_modified`. الحصة الثابتة لا تتغيّر معه؛ أجرة أقل منها = `SHARE_GREATER_THAN_FEE`.
-        والحصة المأخوذة نسبةً (`share_percent` ليس null) تُحسب من جديد من الأجرة الجديدة، إلا إن عدّلها المدير يدويًا (`share_modified`)،
+        تغيير الأجرة يضع `fee_modified`. معه يُحسب الخصم بالنسبة (`discount_percent` ليس null) من جديد من الأجرة الجديدة،
+        والخصم الثابت يبقى كما هو (ولا يتجاوز الأجرة الجديدة). ثم تُحسب الحصة المأخوذة نسبةً (`share_percent` ليس null) من `amount_due` الجديد،
+        إلا إن عدّلها المدير يدويًا (`share_modified`). الحصة الثابتة لا تتغيّر؛ `amount_due` أقل منها = `SHARE_GREATER_THAN_FEE`.
         والطلب المقفل بدفعة = `ORDER_LOCKED`.
         `meta.needs_reprint = true` إن كان الطلب مع كابتن وتغيّر ما على فاتورته (يبرز زر إعادة الطباعة/الإرسال).
         **`updated_at` (إجباري):** قيمة `updated_at` من آخر استجابة للطلب. إن تغيّر الطلب بعدها (تعديل أو إسناد أو
@@ -902,7 +912,7 @@ paths:
                 locked:
                   value: { message: الطلب محسوب في دفعة مقبوضة ولا يُعدَّل ولا يُعاد فتحه., code: ORDER_LOCKED, context: { payment_id: 7 } }
                 share:
-                  value: { message: حصة المكتب أكبر من الأجرة., code: SHARE_GREATER_THAN_FEE, context: { fee: 30, office_share: 50 } }
+                  value: { message: حصة المكتب أكبر من المبلغ المطلوب من الزبون (الأجرة بعد الخصم). أدخل حصة أقل منه., code: SHARE_GREATER_THAN_FEE, context: { fee: 30, discount: 0, amount_due: 30, office_share: 50 } }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /orders/{order}/office-share:
@@ -912,7 +922,7 @@ paths:
       tags: [الطلبات]
       summary: تعديل حصة المكتب على طلب بعينه
       description: |
-        للمدير وحده (§4.4). يضع `share_modified`، فلا تُحسب الحصة من النسبة بعدها عند تعديل الأجرة. الحصة بين صفر والأجرة (`SHARE_GREATER_THAN_FEE`).
+        للمدير وحده (§4.4). يضع `share_modified`، فلا تُحسب الحصة من النسبة بعدها عند تعديل الأجرة. الحصة بين صفر و`amount_due` (الأجرة بعد الخصم)، وأكبر منه = `SHARE_GREATER_THAN_FEE`.
         مسموح على الطلب «تم التوصيل» ما لم تُقفله دفعة (`ORDER_LOCKED`)، ومرفوض على الملغى (`ORDER_FINAL`).
         يُسجَّل (share_updated).
         **`updated_at` (إجباري):** قيمة `updated_at` من آخر استجابة للطلب. إن تغيّر الطلب بعدها (تعديل أو إسناد أو
@@ -958,7 +968,7 @@ paths:
                 locked:
                   value: { message: الطلب محسوب في دفعة مقبوضة ولا يُعدَّل ولا يُعاد فتحه., code: ORDER_LOCKED, context: { payment_id: 7 } }
                 share:
-                  value: { message: حصة المكتب أكبر من الأجرة., code: SHARE_GREATER_THAN_FEE, context: { fee: 30, office_share: 50 } }
+                  value: { message: حصة المكتب أكبر من المبلغ المطلوب من الزبون (الأجرة بعد الخصم). أدخل حصة أقل منه., code: SHARE_GREATER_THAN_FEE, context: { fee: 30, discount: 0, amount_due: 30, office_share: 50 } }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /orders/{order}/assign:
@@ -1606,8 +1616,10 @@ paths:
       description: |
         كل حقل اختياري؛ يُغيَّر ما يُرسل فقط، والمفاتيح غير المعروفة تُتجاهل.
         تُسجَّل الحقول التي تغيّرت فعلًا (قبل/بعد) في سجل واحد، ولا سجل إن لم يتغيّر شيء.
-        يسري على الطلبات الجديدة فقط (الأجرة والحصة مثبّتتان على كل طلب). تخفيض الحد الأقصى لا يمسّ الطلبات المسندة سابقًا.
-        حصة المكتب: `office_share_mode` يختار بين المبلغ الثابت `default_office_share` والنسبة `office_share_percent` من الأجرة (`OfficeShareMode`).
+        يسري على الطلبات الجديدة فقط (الأجرة والخصم والحصة مثبّتة على كل طلب). تخفيض الحد الأقصى لا يمسّ الطلبات المسندة سابقًا.
+        حصة المكتب: `office_share_mode` يختار بين المبلغ الثابت `default_office_share` والنسبة `office_share_percent` من المطلوب (`OfficeShareMode`).
+        الخصم: `discount_mode` (`none` / `fixed` / `percent`) مع `discount_amount` أو `discount_percent` (`DiscountMode`).
+        **للواجهة:** قسم «الخصم» فيه اختيار (بلا / مبلغ / نسبة) والحقل المناسب، ويُرسل الحقلان معًا عادةً (`discount_mode` مع قيمته).
       operationId: updateSettings
       x-roles: [admin]
       requestBody:
@@ -2123,7 +2135,7 @@ components:
               value: { message: الكابتن مسجّل غائبًا اليوم، اختر غيره, code: CAPTAIN_ABSENT }
             share:
               summary: عند الإنشاء فقط
-              value: { message: حصة المكتب أكبر من الأجرة., code: SHARE_GREATER_THAN_FEE, context: { fee: 50, office_share: 100 } }
+              value: { message: حصة المكتب أكبر من المبلغ المطلوب من الزبون (الأجرة بعد الخصم). أدخل حصة أقل منه., code: SHARE_GREATER_THAN_FEE, context: { fee: 250, discount: 200, amount_due: 50, office_share: 100 } }
             inactive:
               value: { message: الكابتن موقوف، اختر غيره, code: CAPTAIN_INACTIVE }
             state:
@@ -2149,7 +2161,7 @@ components:
             locked:
               value: { message: الطلب محسوب في دفعة مقبوضة ولا يُعدَّل ولا يُعاد فتحه, code: ORDER_LOCKED }
             share:
-              value: { message: حصة المكتب أكبر من الأجرة, code: SHARE_GREATER_THAN_FEE }
+              value: { message: حصة المكتب أكبر من المبلغ المطلوب من الزبون (الأجرة بعد الخصم). أدخل حصة أقل منه., code: SHARE_GREATER_THAN_FEE }
     NotPrintable:
       description: |
         الفاتورة تُطبع فقط والطلب «مع الكابتن» (نفس `actions.print`):
@@ -2221,6 +2233,14 @@ components:
         database: { $ref: '#/components/schemas/HealthCheckResult' }
         cache: { $ref: '#/components/schemas/HealthCheckResult' }
         queue: { $ref: '#/components/schemas/HealthCheckResult' }
+    DiskUsage:
+      type: object
+      description: استعمال قرص الخادم، مقرّبًا لخانة عشرية واحدة
+      required: [used_percent, free_gb, total_gb]
+      properties:
+        used_percent: { type: number, minimum: 0, maximum: 100, example: 72.4 }
+        free_gb: { type: number, minimum: 0, description: GiB, example: 27.6 }
+        total_gb: { type: number, minimum: 0, description: GiB, example: 100 }
     HealthCheckResult:
       type: string
       enum: [ok, failed]
@@ -2490,7 +2510,7 @@ components:
       description: طريقة تسليم الفاتورة للكابتن
     OrderListItem:
       type: object
-      required: [id, number, status, customer_id, customer_name, customer_mobile, address_text, body_excerpt, fee, fee_modified, share_modified, captain, delivery_method, created_at, assigned_at, queued_at, closed_at, alerts]
+      required: [id, number, status, customer_id, customer_name, customer_mobile, address_text, body_excerpt, fee, discount, discount_percent, amount_due, fee_modified, share_modified, captain, delivery_method, created_at, assigned_at, queued_at, closed_at, alerts]
       properties:
         id: { type: integer }
         number: { type: integer, example: 1024 }
@@ -2500,7 +2520,18 @@ components:
         customer_mobile: { $ref: '#/components/schemas/Mobile' }
         address_text: { type: string, description: النسخة المحفوظة لحظة الإنشاء }
         body_excerpt: { type: string }
-        fee: { $ref: '#/components/schemas/Money' }
+        fee: { $ref: '#/components/schemas/Money', description: الأجرة قبل الخصم }
+        discount:
+          $ref: '#/components/schemas/Money'
+          description: الخصم المحفوظ على الطلب لحظة إنشائه (من إعدادات الخصم)؛ صفر بلا خصم. تعرضه الواجهة كما هو ولا تحسبه.
+        discount_percent:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 100
+          description: النسبة التي أُخذ بها الخصم من الأجرة؛ null لخصم ثابت أو بلا خصم. عند تعديل الأجرة يُحسب الخصم من جديد بها.
+        amount_due:
+          $ref: '#/components/schemas/Money'
+          description: 'المطلوب من الزبون = الأجرة - الخصم، يحسبه الخادم (لا يقل عن صفر). منه تُحسب حصة المكتب.'
         fee_modified: { type: boolean }
         share_modified: { type: boolean }
         captain: { oneOf: [{ $ref: '#/components/schemas/CaptainRef' }, { type: 'null' }] }
@@ -2552,7 +2583,7 @@ components:
               minimum: 0
               maximum: 100
               description: |
-                النسبة التي أُخذت بها حصة المكتب من الأجرة حين حُفظ الطلب؛ null لحصة ثابتة. للمدير فقط مثل `office_share`.
+                النسبة التي أُخذت بها حصة المكتب من `amount_due` (الأجرة بعد الخصم) حين حُفظ الطلب؛ null لحصة ثابتة. للمدير فقط مثل `office_share`.
                 عند تعديل الأجرة تُحسب الحصة من جديد بهذه النسبة، إلا إن عدّل المدير الحصة يدويًا (`share_modified`).
             is_locked: { type: boolean, description: محسوب في دفعة مقبوضة }
             locked_by_payment_id: { type: [integer, 'null'] }
@@ -2651,7 +2682,7 @@ components:
         printed_at: { $ref: '#/components/schemas/DateTime' }
     Invoice:
       type: object
-      required: [office, order_number, created_at, customer_name, customer_mobile, address_text, body, notes, fee, fee_old_currency, captain_name, is_duplicate, whatsapp_url]
+      required: [office, order_number, created_at, customer_name, customer_mobile, address_text, body, notes, fee, fee_old_currency, discount, amount_due, amount_due_old_currency, captain_name, is_duplicate, whatsapp_url]
       properties:
         office:
           type: object
@@ -2672,6 +2703,14 @@ components:
           type: [integer, 'null']
           description: المقابل بالقديمة (× 100) فقط إن كان الإعداد مفعّلًا
           example: 15000
+        discount:
+          $ref: '#/components/schemas/Money'
+          description: 'صفر بلا خصم. الفاتورة تطبع: الأجرة، ثم الخصم بإشارة ناقص (إن لم يكن صفرًا)، ثم المطلوب بخط عريض.'
+        amount_due: { $ref: '#/components/schemas/Money', description: 'المطلوب من الزبون = الأجرة - الخصم، من الخادم' }
+        amount_due_old_currency:
+          type: [integer, 'null']
+          description: المطلوب بالقديمة (× 100) فقط إن كان `invoice_show_old_currency` مفعّلًا، مثل `fee_old_currency`
+          example: 12000
         captain_name: { type: string }
         is_duplicate: { type: boolean, description: تُطبع عبارة «نسخة مكررة» }
         whatsapp_url:
@@ -2721,15 +2760,16 @@ components:
     # ─── الإحصائيات ───
     StatsOrders:
       type: object
-      required: [total, delivered, cancelled, open, cancel_rate, fees_total, office_share_total, avg_fee, avg_wait_minutes, avg_delivery_minutes]
+      required: [total, delivered, cancelled, open, cancel_rate, fees_total, discount_total, office_share_total, avg_fee, avg_wait_minutes, avg_delivery_minutes]
       properties:
         total: { type: integer, description: كل الطلبات المنشأة في الفترة }
         delivered: { type: integer }
         cancelled: { type: integer }
         open: { type: integer, description: لم تُغلق بعد (بانتظار كابتن أو مع كابتن) }
         cancel_rate: { type: integer, description: نسبة الملغاة من الكل، مئوية صحيحة }
-        fees_total: { $ref: '#/components/schemas/Money' }
-        office_share_total: { $ref: '#/components/schemas/Money' }
+        fees_total: { $ref: '#/components/schemas/Money', description: مجموع الأجور قبل الخصم }
+        discount_total: { $ref: '#/components/schemas/Money', description: مجموع الخصم }
+        office_share_total: { $ref: '#/components/schemas/Money', description: مجموع حصة المكتب (محسوبة بعد الخصم) }
         avg_fee: { $ref: '#/components/schemas/Money' }
         avg_wait_minutes: { type: integer, description: 'متوسط الانتظار من إنشاء الطلب حتى إسناده (آخر إسناد)، بالدقائق' }
         avg_delivery_minutes: { type: integer, description: متوسط مدة التوصيل من الإسناد حتى «تم التوصيل»، بالدقائق }
@@ -2836,24 +2876,26 @@ components:
     # ─── التقارير ───
     OrdersReportRow:
       type: object
-      required: [captain, orders_count, fees_total, office_share_total]
+      required: [captain, orders_count, fees_total, discount_total, office_share_total]
       properties:
         captain: { $ref: '#/components/schemas/CaptainRef' }
         orders_count: { type: integer, description: الطلبات «تم التوصيل» في الفترة }
-        fees_total: { $ref: '#/components/schemas/Money' }
-        office_share_total: { $ref: '#/components/schemas/Money' }
+        fees_total: { $ref: '#/components/schemas/Money', description: مجموع الأجور قبل الخصم }
+        discount_total: { $ref: '#/components/schemas/Money', description: مجموع الخصم }
+        office_share_total: { $ref: '#/components/schemas/Money', description: محسوبة بعد الخصم }
     OrdersReportTotals:
       type: object
-      required: [orders_count, fees_total, office_share_total]
+      required: [orders_count, fees_total, discount_total, office_share_total]
       properties:
         orders_count: { type: integer }
         fees_total: { $ref: '#/components/schemas/Money' }
+        discount_total: { $ref: '#/components/schemas/Money' }
         office_share_total: { $ref: '#/components/schemas/Money' }
 
     # ─── الإعدادات ───
     Settings:
       type: object
-      required: [office_name, office_phone, office_logo_url, default_fee, default_office_share, office_share_mode, office_share_percent, max_open_orders_per_captain, work_day_start, invoice_show_old_currency, alert_sound_enabled, waiting_alert_minutes, late_alert_minutes, updated_by, updated_at]
+      required: [office_name, office_phone, office_logo_url, default_fee, default_office_share, office_share_mode, office_share_percent, discount_mode, discount_amount, discount_percent, max_open_orders_per_captain, work_day_start, invoice_show_old_currency, alert_sound_enabled, waiting_alert_minutes, late_alert_minutes, updated_by, updated_at]
       properties:
         office_name: { type: [string, 'null'] }
         office_phone: { type: [string, 'null'] }
@@ -2861,7 +2903,10 @@ components:
         default_fee: { $ref: '#/components/schemas/Money' }
         default_office_share: { $ref: '#/components/schemas/Money', description: يبدأ بصفر؛ يُستعمل حين `office_share_mode = fixed` }
         office_share_mode: { $ref: '#/components/schemas/OfficeShareMode' }
-        office_share_percent: { type: integer, minimum: 0, maximum: 100, default: 10, description: 'نسبة حصة المكتب من الأجرة، يُستعمل حين `office_share_mode = percent`' }
+        office_share_percent: { type: integer, minimum: 0, maximum: 100, default: 10, description: 'نسبة حصة المكتب من المطلوب (الأجرة بعد الخصم)، يُستعمل حين `office_share_mode = percent`' }
+        discount_mode: { $ref: '#/components/schemas/DiscountMode' }
+        discount_amount: { $ref: '#/components/schemas/Money', description: 'مبلغ الخصم الثابت، يُستعمل حين `discount_mode = fixed`' }
+        discount_percent: { type: integer, minimum: 0, maximum: 100, default: 0, description: 'نسبة الخصم من الأجرة، يُستعمل حين `discount_mode = percent`' }
         max_open_orders_per_captain: { type: integer, minimum: 1, maximum: 5, default: 2 }
         work_day_start: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', default: '06:00' }
         invoice_show_old_currency: { type: boolean, default: false }
@@ -2884,19 +2929,32 @@ components:
         default_office_share: { $ref: '#/components/schemas/Money' }
         office_share_mode: { $ref: '#/components/schemas/OfficeShareMode' }
         office_share_percent: { type: integer, minimum: 0, maximum: 100, example: 10 }
+        discount_mode: { $ref: '#/components/schemas/DiscountMode' }
+        discount_amount: { $ref: '#/components/schemas/Money' }
+        discount_percent: { type: integer, minimum: 0, maximum: 100, example: 20 }
         max_open_orders_per_captain: { type: integer, minimum: 1, maximum: 5 }
         work_day_start: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$', example: '06:00' }
         invoice_show_old_currency: { type: boolean }
         alert_sound_enabled: { type: boolean }
         waiting_alert_minutes: { type: integer, minimum: 1, maximum: 1440 }
         late_alert_minutes: { type: integer, minimum: 1, maximum: 1440 }
+    DiscountMode:
+      type: string
+      enum: [none, fixed, percent]
+      description: |
+        الخصم العام على الطلبات الجديدة (للمدير)، يبقى ساريًا حتى يُعاد إلى `none`:
+        none = بلا خصم (الافتراضي)؛
+        fixed = مبلغ ثابت `discount_amount` من أجرة كل طلب، ولا يتجاوز الأجرة (فالمطلوب لا يقل عن صفر)؛
+        percent = `discount_percent` من أجرة الطلب، مقرّبة لأقرب ليرة (10% من 2345 = 235).
+        الخصم حقيقي: ينقص مما يدفعه الزبون (`amount_due`)، وحصة المكتب تُحسب من `amount_due`، فيتحمّله المكتب والكابتن معًا.
+        يُحفظ الخصم ونسبته على الطلب لحظة إنشائه، فتغيير الإعدادات لاحقًا لا يمسّ الطلبات الموجودة.
     OfficeShareMode:
       type: string
       enum: [fixed, percent]
       description: |
         طريقة حساب حصة المكتب للطلبات الجديدة (للمدير):
         fixed = مبلغ ثابت `default_office_share` على كل طلب؛
-        percent = `office_share_percent` من أجرة الطلب، مقرّبة لأقرب ليرة (10% من 2345 = 235).
+        percent = `office_share_percent` من `amount_due` (الأجرة بعد الخصم)، مقرّبة لأقرب ليرة (10% من 2345 = 235).
         تُحفظ النسبة مع الطلب (`share_percent`)، فتغيير الإعدادات لاحقًا لا يمسّ الطلبات الموجودة.
     PublicSettings:
       type: object

@@ -3,7 +3,7 @@ import { ROLE_LABELS } from '@/config/navigation';
 import type { ActivityLog } from '@/lib/api/types';
 import { formatDateTime, formatMoney, formatPercent, formatWorkDay } from '@/lib/format';
 import { DELIVERY_METHOD_LABELS, PRINT_TYPE_LABELS } from '@/features/orders/labels';
-import { OFFICE_SHARE_MODE_LABELS } from '@/features/settings/labels';
+import { DISCOUNT_MODE_LABELS, OFFICE_SHARE_MODE_LABELS } from '@/features/settings/labels';
 
 /** Technical keys that tell the reader nothing. */
 const HIDDEN_KEYS = new Set(['id', 'created_at', 'updated_at', 'client_uuid', 'is_modified', 'clerk_id']);
@@ -16,10 +16,13 @@ const MONEY_KEYS = new Set([
   'balance_before',
   'default_fee',
   'default_office_share',
+  'discount',
+  'discount_amount',
+  'amount_due',
 ]);
 
 /** Whole-percent fields (0–100). */
-const PERCENT_KEYS = new Set(['share_percent', 'office_share_percent']);
+const PERCENT_KEYS = new Set(['share_percent', 'office_share_percent', 'discount_percent']);
 
 /** Contract enums by field, shown with the same Arabic names as the rest of the app. */
 const ENUM_LABELS: Record<string, Record<string, string>> = {
@@ -28,6 +31,7 @@ const ENUM_LABELS: Record<string, Record<string, string>> = {
   role: ROLE_LABELS,
   type: PRINT_TYPE_LABELS,
   office_share_mode: OFFICE_SHARE_MODE_LABELS,
+  discount_mode: DISCOUNT_MODE_LABELS,
 };
 
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
