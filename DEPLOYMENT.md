@@ -140,6 +140,9 @@ Do this once on each office PC that prints invoices.
    - Install the 80mm thermal printer driver.
    - Set it as the **Windows default printer**.
    - In its preferences, use 80mm paper (roll) and **no margins**.
+   - On the Xprinter XP-80C: **Printing Preferences → Paper Size = `80(72.1) x 3276 mm`**.
+     With the default `80 x 210 mm`, every invoice feeds a long blank tail. If the driver has a
+     top margin or "feed before print" option, set it to 0.
 2. **Silent printing in Chrome:**
    - Create a desktop shortcut to Chrome.
    - In its properties, add this flag at the end of the Target field:

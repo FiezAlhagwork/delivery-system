@@ -9,12 +9,14 @@
   box-sizing: border-box;
   width: 72mm;
   margin: 0 auto;
-  padding: 4mm 0 8mm;
+  padding: 0 0 8mm;
   color: #000;
   background: #fff;
   font-family: Tahoma, Arial, sans-serif;
-  font-size: 13px;
-  line-height: 1.55;
+  /* Bold and a little large: a thermal head drops thin grey edges, and Arabic dots with them */
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
   direction: rtl;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -52,12 +54,12 @@
 }
 
 .invoice-office {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 .invoice-phone {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .invoice-duplicate {
@@ -65,7 +67,7 @@
   padding: 1mm 0;
   border: 2px dashed #000;
   text-align: center;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -85,7 +87,7 @@
 }
 
 .invoice-number-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -114,7 +116,7 @@
 }
 
 .invoice-meta-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -150,13 +152,13 @@
 
 .invoice-section-title {
   margin: 0 0 0.5mm;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .invoice-text {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -194,7 +196,7 @@
 
 /* A blank to write on: dotted line only */
 .invoice-blank {
-  border-bottom: 1px dotted #000;
+  border-bottom: 1.5px dotted #000;
 }
 
 /* Fee box */
@@ -230,20 +232,18 @@
 
 /* Fee and discount above the amount due: plain weight, so the amount due stands out */
 .invoice-fee-before {
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 16px;
 }
 
 .invoice-fee-old {
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 14px;
 }
 
 /* Footer */
 .invoice-foot {
   margin-top: 4mm;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .invoice-foot .invoice-ltr {
@@ -251,6 +251,6 @@
 }
 
 .invoice-thanks {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
